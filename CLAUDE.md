@@ -4,7 +4,7 @@
 
 Browser-based lab for a one-day Satellite and GPS workshop at Pillai College of Engineering. One instructor runs it. FY/SY B.Tech students use their own laptops on mobile hotspots. Load target: 200 students.
 
-**Status: Phases 1–3 built and live. Labs 2 and 3, D12 and the classroom tools built. Next: the instructor's offline build, then D13–D15.** Every push to `main` updates the live site. Build one phase at a time, and only when the user asks for it.
+**Status: Phases 1–3 built and live. Labs 2 and 3, D12 and the classroom tools built. The no-internet backup too. Next: demos D13–D15.** Every push to `main` updates the live site. Build one phase at a time, and only when the user asks for it.
 
 ## Commands (run from the project root)
 
@@ -22,6 +22,7 @@ On the laptop, `dev` and `preview` answer `/api` from a temporary in-memory data
 | Deployment | Does |
 |---|---|
 | `npm run build:vercel` | Site and API into `.vercel/output` |
+| `npm run build:backup` | One file with every lab and demo, for no internet. Make it again after changes |
 | `npm run admin:password` | Makes an instructor password and its hash |
 
 ## Read only what the task needs

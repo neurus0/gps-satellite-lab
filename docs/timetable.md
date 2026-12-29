@@ -42,7 +42,7 @@ Don't cut Lab 2, its results discussion or lunch.
 
 | Problem | Do this |
 |---|---|
-| Venue has no internet | Offline demos. Do the labs together on the projector. Paper attendance |
+| Venue has no internet | Open `Space-Lab-Backup.html` from the laptop or USB drive. Do the labs together on the projector. Paper attendance |
 | Some students offline | They keep working; results sync later. Others can pair up |
 | Site or database down | Loaded labs still work, with results marked Provisional |
 | Quiz platform down | Printed or PPT questions, answers on paper |

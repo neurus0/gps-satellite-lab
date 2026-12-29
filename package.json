@@ -17,6 +17,7 @@
     "test": "npm run test --workspaces --if-present",
     "test:e2e": "npm run test:e2e -w apps/web",
     "build:vercel": "node scripts/build-vercel.mjs",
+    "build:backup": "node scripts/build-backup.mjs",
     "admin:password": "node scripts/admin-password.mjs"
   }
 }

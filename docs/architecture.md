@@ -106,8 +106,11 @@ Every route is served by one function (`createApi`), which also runs on the lapt
 - During the workshop, never force an update or reload mid-lab. Apply new versions only when the student returns to the dashboard.
 
 **Instructor**
-- An offline build of the same app opens straight to the demo library, with no login. It runs from a small local server on the instructor's laptop, started by one script.
-- It includes the labs in free-play mode, so the class can still work through one together on the projector.
+- `npm run build:backup` makes `backup/Space-Lab-Backup.html`: every lab and demo in **one file** that opens with a double-click. No server, installation, login or internet. This replaced the planned local server, because there is less to go wrong. Its page policy blocks all network requests.
+- It starts from `apps/web/src/backup.tsx`. Addresses are kept after a `#`, because a file on a disk has no routes. `e2e/backup.spec.ts` builds and tests it.
+- It holds no secrets, but it has free play. Don't give it to students.
+- It is a copy, so **make it again after any change to a lab or demo**. The date is on its first page.
+- The labs open in free play, with missions too, so the class can work through one together on the projector. It has no registration or student results: use paper attendance.
 - Keep a copy on a USB drive.
 
 ## Targets, to be measured

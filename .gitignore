@@ -6,3 +6,5 @@ playwright-report/
 .env.*
 !.env.example
 .vercel/
+# Made by npm run build:backup
+backup/
