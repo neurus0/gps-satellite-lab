@@ -34,7 +34,7 @@ test('nothing about the orbit is given away before it has flown', async ({ page 
     await expect(page.getByText('Not measured yet')).toHaveCount(4);
     await expect(picker(page).getByText('Completed.')).toHaveCount(0);
     await expect(page.getByText('MISSION COMPLETE')).toHaveCount(0);
-    await expect(page.locator('svg ellipse, svg path[stroke-dasharray]')).toHaveCount(0); // no predicted path
+    await expect(page.locator('svg[role=img] ellipse, svg[role=img] path[stroke-dasharray]')).toHaveCount(0); // no predicted path
   };
   await quiet();
   await launch(page);

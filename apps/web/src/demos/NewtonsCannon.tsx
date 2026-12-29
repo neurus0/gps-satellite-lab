@@ -92,7 +92,7 @@ export default function NewtonsCannon({ demo }: DemoProps) {
             return (
               <>
                 {labels && <AltitudeRings view={view} reachKm={reachKm} labelX={cx + extent * scale + 20} />}
-                <path d={`M${cx - 16} ${ground + 6}L${cx - 2} ${muzzle}H${cx + 2}L${cx + 16} ${ground + 6}z`} fill="#A29B84" />
+                <path d={`M${cx - 16} ${ground + 6}L${cx - 2} ${muzzle}H${cx + 2}L${cx + 16} ${ground + 6}z`} fill="#DDBE82" />
                 <Globe cx={cx} cy={cy} radius={R * scale} />
                 <path d={`M${cx - 12} ${muzzle}h16`} stroke={INK.actual} strokeWidth="6" />
                 {earlier.map((s, i) => (

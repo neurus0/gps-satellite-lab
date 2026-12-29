@@ -17,11 +17,13 @@ export interface Student {
   link: 'checking' | 'online' | 'offline' | 'signed-out';
   /** Attempts waiting to be sent. */
   waiting: number;
+  /** "Eyes on the front" lasts until this time on this laptop's clock. 0 when off. */
+  attentionUntil: number;
 }
 
 const KEY = 'student';
 const OUT = 'out:';
-type Saved = Pick<Student, 'state' | 'rejoinCode' | 'codeSaved'>;
+type Saved = Pick<Student, 'state' | 'rejoinCode' | 'codeSaved' | 'attentionUntil'>;
 
 const readJson = <T>(key: string): T | null => {
   try {
@@ -75,8 +77,9 @@ function forget(id: string) {
 
 /** A lab that this copy of the state has never heard of is locked. Saved states can be older than the app. */
 const complete = <T extends FullState>(state: T): T => ({ ...state, labs: { ...Object.fromEntries(LABS.map((l) => [l.id, 'locked'])), ...state.labs } });
+const untilOf = (state: FullState) => (state.attentionS > 0 ? Date.now() + state.attentionS * 1000 : 0);
 const load = (): Saved => {
-  const saved: Saved = { state: null, rejoinCode: null, codeSaved: false, ...readJson<Saved>(KEY) };
+  const saved: Saved = { state: null, rejoinCode: null, codeSaved: false, attentionUntil: 0, ...readJson<Saved>(KEY) };
   return { ...saved, state: saved.state && complete(saved.state) };
 };
 const first = load();
@@ -87,8 +90,8 @@ function set(change: Partial<Student>) {
   current = { ...current, ...change };
   current.waiting = outbox(current.state?.me.seed).length;
   if ('state' in change || 'rejoinCode' in change || 'codeSaved' in change) {
-    const { state, rejoinCode, codeSaved } = current;
-    write(KEY, { state, rejoinCode, codeSaved } satisfies Saved);
+    const { state, rejoinCode, codeSaved, attentionUntil } = current;
+    write(KEY, { state, rejoinCode, codeSaved, attentionUntil } satisfies Saved);
   }
   listeners.forEach((l) => l());
 }
@@ -113,7 +116,7 @@ const adoptLabs = (state: FullState) => LABS.forEach((l) => STORES[l.id].adopt(s
 
 function adopt(state: FullState) {
   adoptLabs(state);
-  set({ state: complete(state), link: 'online' });
+  set({ state: complete(state), attentionUntil: untilOf(state), link: 'online' });
 }
 
 /* ---- Talking to Mission Control */
@@ -139,7 +142,7 @@ async function poll() {
     failures = 0;
     if (current.state !== before) return; // Registered or rejoined meanwhile. That answer is newer.
     if ('me' in reply) adopt(reply);
-    else if (before && reply.registered !== before.registered) set({ state: { ...before, registered: reply.registered }, link: 'online' });
+    else if (before && (reply.registered !== before.registered || reply.help !== before.help)) set({ state: { ...before, registered: reply.registered, help: reply.help }, link: 'online' });
     else if (current.link !== 'online') set({ link: 'online' });
     void flush();
   } catch (e) {
@@ -194,6 +197,12 @@ export function sendAttempt(lab: LabId, mission: number, inputs: unknown, hints:
   void flush();
 }
 
+/** Resolves only when Mission Control has it. */
+export async function askForHelp(on: boolean) {
+  const { help } = await api<{ help: boolean }>('/help', { on });
+  if (current.state) set({ state: { ...current.state, help } });
+}
+
 /* ---- Registering */
 
 export interface Details {
@@ -221,7 +230,7 @@ function joined(reply: Joined, codeSaved: boolean) {
     // Storage is blocked.
   }
   adoptLabs(state);
-  set({ state: complete(state), rejoinCode, codeSaved, link: 'online' });
+  set({ state: complete(state), attentionUntil: untilOf(state), rejoinCode, codeSaved, link: 'online' });
   failures = 0;
   schedule();
   void flush();

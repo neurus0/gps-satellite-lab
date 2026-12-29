@@ -1,48 +1,50 @@
 # Design: Retro Orbital Atlas
 
-A preserved 1960s–70s aerospace manual, rebuilt as a working scientific instrument. Warm paper, precise lines, dark instrument panels. Not a sci-fi HUD, and not a SaaS dashboard.
+A 1960s–70s space poster, rebuilt as a working scientific instrument. Deep petrol green, cream type, bold orange and mustard, real sky and real Earth. Not a sci-fi HUD, and not a SaaS dashboard.
+
+**Changed 30 December at the user's request:** the first version used a cream paper background and felt bland. The token names stayed the same, so `paper` is now the dark ground and `ink` is the cream type on it.
 
 The user's full guide is `docs/design-source.json`. This file turns it into exact rules. Where they differ, this file wins, and the reason is given.
 
 ## Colour tokens
 
-**From the user's guide**
+**Main tokens**
 
 | Token | Value | Use |
 |---|---|---|
-| `paper` | `#F4F1E8` | Page background |
-| `paper-2` | `#E8E3D5` | Panels |
-| `ink` | `#292C29` | Text, control outlines |
-| `ink-2` | `#686B64` | Secondary text on `paper` only |
-| `orange` | `#C65D32` | Slider tracks, active markers, plot lines, large text |
-| `burgundy` | `#8C3746` | Emphasis on light backgrounds only |
-| `olive` | `#668052` | Success icons and fills |
-| `amber` | `#C49A46` | Warning icons and fills; warning text on graphite |
-| `rust` | `#B5493D` | Error icons and fills |
-| `rule` | `#C8C4B8` | Dividers and panel borders |
-| `graphite` | `#252824` | Instrument panels |
-| `instrument-text` | `#E8E3D5` | Text on graphite |
+| `paper` | `#12302E` | Page background |
+| `paper-2` | `#1B4340` | Panels |
+| `ink` | `#F7EDD6` | Text, control outlines |
+| `ink-2` | `#A9BEB4` | Secondary text on `paper` only |
+| `orange` | `#EE6C34` | Slider tracks, active markers, plot lines, large text |
+| `burgundy` | `#E8A0AC` | Emphasis on `paper` |
+| `olive` | `#8FBF6B` | Success icons and fills |
+| `amber` | `#F3B944` | Warning icons and fills; warning text on graphite |
+| `rust` | `#FF8D95` | Error icons and fills |
+| `rule` | `#3D6661` | Dividers and panel borders |
+| `graphite` | `#0A1F1E` | Instrument panels |
+| `instrument-text` | `#F7EDD6` | Text on graphite |
 
 **Added so small text is readable**
 
-Several guide colours fall below the 4.5:1 standard for normal text. These are the same hues, darker or lighter.
+Text must reach 4.5:1. These are lighter forms of the same hues.
 
 | Token | Value | Use |
 |---|---|---|
-| `orange-button` | `#AC4E28` | Primary button fill. Ivory text on it is 4.8:1; on `orange` it is only 3.7:1 |
-| `orange-text` | `#9F4B28` | Small accent text on light backgrounds |
-| `olive-text` | `#556A44` | Small success text on light backgrounds |
-| `amber-text` | `#7A5F27` | Small warning text on light backgrounds |
-| `rust-text` | `#A84439` | Small error text on light backgrounds |
-| `ink-2-panel` | `#62645E` | Secondary text on `paper-2` |
-| `orange-light` | `#DA8B6B` | Text and lines on graphite |
-| `olive-light` | `#89A674` | Text and lines on graphite |
-| `rust-light` | `#D58B83` | Error text on graphite |
-| `instrument-2` | `#A9A899` | Secondary text on graphite |
-| `graphite-line` | `#50554D` | Grid lines and dividers on graphite |
-| `orange-pressed` | `#8F3F1F` | Primary button hover |
+| `orange-button` | `#F2773F` | Primary button fill. `paper` text on it is 5.0:1 |
+| `orange-text` | `#FF9F70` | Small accent text on `paper` and `paper-2` |
+| `olive-text` | `#A9D585` | Small success text on `paper` and `paper-2` |
+| `amber-text` | `#F3B944` | Small warning text on `paper` and `paper-2` |
+| `rust-text` | `#FFA3A8` | Small error text on `paper` and `paper-2` |
+| `ink-2-panel` | `#B6C9BE` | Secondary text on `paper-2` |
+| `orange-light` | `#FF9F70` | Text and lines on graphite |
+| `olive-light` | `#A9D585` | Text and lines on graphite |
+| `rust-light` | `#FFA3A8` | Error text on graphite |
+| `instrument-2` | `#A3B8AE` | Secondary text on graphite |
+| `graphite-line` | `#31534F` | Grid lines and dividers on graphite |
+| `orange-pressed` | `#FF9A66` | Primary button hover |
 
-- `rule` is too faint to mark a control (1.5:1). Outline inputs, sliders and buttons in `ink`.
+- `rule` is too faint to mark a control. Outline inputs, sliders and buttons in `ink`.
 - `rust` and `orange` look alike, and red-green colour-blind users can barely separate `olive` from `rust`. Every status therefore needs an **icon and a word**. Never use rust as a button colour.
 - Orange marks the main action or the active thing. Aim for one primary button per screen.
 
@@ -72,9 +74,13 @@ Several guide colours fall below the 4.5:1 standard for normal text. These are t
 - Intentional asymmetry: left-aligned headings and unequal columns. No centred hero sections or rows of identical cards.
 - Corners 2 px for controls, 4 px for panels. No shadows.
 
-## Texture
+## Character
 
-- Paper grain: one small static tile at 3% opacity or less, on the page background only. Never behind graphs or on graphite.
+- **Mission patches** (`LabPatch`): one per lab, in orange, mustard and green. Each shows its lab's idea. A dashed outline while the lab is locked, full colour once it opens.
+- **Three-band stripe** (`.stripe`) under every page header and beside big titles.
+- **Orbit poster** (`OrbitHeights`): the three orbits as solid colour, to scale, with satellites moving at their true relative speeds.
+- **Night sky** (`NightSky`): real stars around Orion, high over Mumbai in January. Only on full-screen moments, and never behind text.
+- Big headings (52 px and up) on entry screens. Labs keep small ones, because space there belongs to the simulation.
 - Grids, scale ticks and registration marks appear only where they measure or align something.
 
 ## Components
@@ -134,7 +140,7 @@ Several guide colours fall below the 4.5:1 standard for normal text. These are t
 
 ## Don't use
 
-Blue or purple themes, glass effects, gradients, glows, parallax, pills, large rounded cards, fake HUD decoration, invented serial numbers, decorative badges, or loading theatre.
+Purple themes, neon, glass effects, soft gradients, glows, parallax, pills, large rounded cards, fake HUD decoration, invented serial numbers, badges that mean nothing, or loading theatre.
 
 ## Check every screen
 

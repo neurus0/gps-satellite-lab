@@ -3,6 +3,7 @@ import { useState, type ReactNode } from 'react';
 import { LinkButton } from '../components/Button';
 import { Calculator, type Constant } from '../components/Calculator';
 import { Choice } from '../components/Choice';
+import { LabPatch } from '../components/LabPatch';
 import { Status, StatusIcon, type StatusKind } from '../components/Status';
 import { useStudent } from '../student/student';
 import { useSession } from './session';
@@ -10,9 +11,11 @@ import { useSession } from './session';
 export type Mode = 'missions' | 'free';
 
 export function Closed() {
+  const { lab } = useSession();
   return (
     <main className="mx-auto max-w-[1680px] px-5 pt-12">
-      <h1 className="text-[32px]">This laboratory has closed</h1>
+      <LabPatch lab={lab} size={120} />
+      <h1 className="mt-5 text-[40px]">This laboratory has closed</h1>
       <p className="mb-6 mt-3">Your attempts are saved. The instructor will say what comes next.</p>
       <LinkButton href="/">Engineer Console</LinkButton>
     </main>
@@ -35,7 +38,10 @@ export function LabShell({ title, names, current, passed, onPick, mode, onMode, 
   return (
     <main className="mx-auto flex h-[calc(var(--screen,100dvh)-48px)] min-h-[560px] w-full max-w-[1680px] flex-col gap-3 px-5 pb-4 pt-3 short:gap-2 short:pb-2.5 short:pt-2 max-lg:h-auto">
       <div className="flex shrink-0 flex-wrap items-end justify-between gap-x-4 gap-y-2">
-        <h1 className="text-[28px]">{title}</h1>
+        <h1 className="flex items-center gap-2.5 text-[28px]">
+          <LabPatch lab={lab} size={34} />
+          {title}
+        </h1>
         {mode === 'missions' && (
           <nav aria-label="Missions" className="flex items-end gap-1">
             {missions.map((id) => (

@@ -4,7 +4,7 @@
 
 Browser-based lab for a one-day Satellite and GPS workshop at Pillai College of Engineering. One instructor runs it. FY/SY B.Tech students use their own laptops on mobile hotspots. Load target: 200 students.
 
-**Status: Phases 1–3 built and live. Labs 2 and 3 built. Next: demo D12 and the rest of Phase 4, then Phase 5.** Every push to `main` updates the live site. Build one phase at a time, and only when the user asks for it.
+**Status: Phases 1–3 built and live. Labs 2 and 3, D12 and the classroom tools built. Next: the instructor's offline build, then D13–D15.** Every push to `main` updates the live site. Build one phase at a time, and only when the user asks for it.
 
 ## Commands (run from the project root)
 
@@ -87,4 +87,5 @@ Presenter portal, custom quiz or leaderboard, rocket launch simulation, student 
 - If a request conflicts with a rule here, say so before acting.
 - When a decision changes, update the relevant doc in the same task.
 - Before calling work done, run the tests and type check, and check UI changes in the browser. Say what was not checked.
+- Run new `db/migrations` files in Supabase before pushing code that needs them.
 - Commit, push, deploy or change the live database only when asked. Never put secrets in the repo.

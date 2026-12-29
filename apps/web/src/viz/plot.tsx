@@ -89,8 +89,8 @@ export function Plot({ bounds, pad = {}, start = 'top', font, summary, children,
 export const Globe = memo(function Globe({ cx, cy, radius, from = 'side' }: { cx: number; cy: number; radius: number; from?: 'side' | 'north' }) {
   return (
     <g transform={`translate(${cx} ${cy}) scale(${radius / GLOBE_RADIUS})`}>
-      <circle r={GLOBE_RADIUS} fill="#3B4540" />
-      <path d={from === 'side' ? LAND_PATH : NORTH_LAND_PATH} fill="#A29B84" />
+      <circle r={GLOBE_RADIUS} fill="#23595C" />
+      <path d={from === 'side' ? LAND_PATH : NORTH_LAND_PATH} fill="#DDBE82" />
       {from === 'side' && <path d={GRATICULE_PATH} fill="none" stroke="#E8E3D5" strokeOpacity="0.16" vectorEffect="non-scaling-stroke" />}
       <circle r={GLOBE_RADIUS} fill="none" stroke={INK.actual} vectorEffect="non-scaling-stroke" />
     </g>

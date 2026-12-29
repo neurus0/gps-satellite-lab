@@ -2,6 +2,7 @@ import { LABS, type Lab } from '@lab/sim';
 import type { LabState, WorkshopStatus } from '@lab/server/types';
 import { useEffect } from 'react';
 import { LinkButton } from '../components/Button';
+import { LabPatch } from '../components/LabPatch';
 import { Announcement } from '../components/Messages';
 import { Status, type StatusKind } from '../components/Status';
 import { useProgress } from '../labs/progress';
@@ -33,7 +34,7 @@ export function Dashboard() {
   return (
     <main className="mx-auto grid w-full max-w-[1680px] grid-cols-12 gap-6 px-5 pb-8 pt-8 short:pt-5 max-lg:block max-lg:space-y-10">
       <div className="col-span-5 pr-6">
-        <h1 className="text-[36px]">Engineer Console</h1>
+        <h1 className="text-[52px] leading-none short:text-[40px]">Engineer Console</h1>
         <dl className="mt-4 flex flex-wrap gap-x-8 gap-y-2">
           <Fact label="Engineer" value={me.engineerId} />
           <Fact label="Workshop" value={WORKSHOP[workshop.status]} />
@@ -65,7 +66,7 @@ export function Dashboard() {
         )}
         <ul className="mt-7">
           {others.map((lab) => (
-            <li key={lab.id} className="border-t border-rule py-4">
+            <li key={lab.id} className="border-t border-rule py-4 first:border-t-0 short:py-2.5">
               <LabRow lab={lab} state={labs[lab.id]} />
             </li>
           ))}
@@ -94,15 +95,18 @@ function useLabStatus(lab: Lab, state: LabState): { kind: StatusKind; name: stri
 function LabCard({ lab, state }: { lab: Lab; state: LabState }) {
   const status = useLabStatus(lab, state);
   return (
-    <section className="mt-7 border-t-2 border-ink pt-4 short:mt-5">
-      <div className="flex items-center justify-between">
-        <h2 className="text-[24px]">{lab.name}</h2>
-        <Status kind={status.kind}>{status.name}</Status>
+    <section className="mt-7 flex gap-5 rounded-panel bg-paper-2 p-5 short:mt-4 short:p-4">
+      <LabPatch lab={lab.id} size={112} />
+      <div className="min-w-0 flex-1">
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="text-[26px]">{lab.name}</h2>
+          <Status kind={status.kind}>{status.name}</Status>
+        </div>
+        <p className="mb-4 mt-2 max-w-[46ch]">{ABOUT[lab.id]}</p>
+        <LinkButton href={pathOf(lab)} variant="primary">
+          Open laboratory
+        </LinkButton>
       </div>
-      <p className="mb-5 mt-2 max-w-[46ch]">{ABOUT[lab.id]}</p>
-      <LinkButton href={pathOf(lab)} variant="primary">
-        Open laboratory
-      </LinkButton>
     </section>
   );
 }
@@ -110,7 +114,9 @@ function LabCard({ lab, state }: { lab: Lab; state: LabState }) {
 function LabRow({ lab, state }: { lab: Lab; state: LabState }) {
   const status = useLabStatus(lab, state);
   return (
-    <>
+    <div className="flex gap-4">
+      <LabPatch lab={lab.id} size={60} earned={state !== 'locked'} />
+      <div className="min-w-0 flex-1">
       <div className="flex items-center justify-between">
         <h2 className="text-[20px]">{lab.name}</h2>
         <Status kind={status.kind}>{status.name}</Status>
@@ -121,6 +127,7 @@ function LabRow({ lab, state }: { lab: Lab; state: LabState }) {
           Open {lab.name}
         </LinkButton>
       )}
-    </>
+      </div>
+    </div>
   );
 }

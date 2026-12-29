@@ -23,7 +23,10 @@ Workshop: **Sunday 24 January 2027**. Finish and check one phase before starting
 - **Phase 1: built 28 December.** Look approved.
 - **Phase 2: built 28 December, 6 days early.** Orbit engine, Lab 1 with five missions, Free play and calculator, demo frame, D01–D04 and D06. Tested in Chrome and Edge. Not tested in Firefox, Safari or on a real weak laptop. With the processor slowed 6×, animation ran at about 60 fps.
 - **Phase 3: built 29 December, deployed 30 December.** The live site reaches its database. The user signed in, registered a practice student and opened Lab 1. Two browsers complete Lab 1 with the admin in control, including a disconnect. Tested in Chrome and Edge against a temporary PostgreSQL on the laptop.
-- **Labs 2 and 3: built 30 December**, ahead of Phases 4 and 6, at the user's request. Tested in Chrome and Edge. Not yet tried by a student. Still to build from those phases: demos D12–D15.
+- **Labs 2 and 3: built 30 December**, ahead of Phases 4 and 6, at the user's request. Tested in Chrome and Edge. Not yet tried by a student. Still to build from those phases: demos D13–D15.
+- **Attention mode, help button, class results and D12: built 30 December.** They need `db/migrations/002_classroom.sql` in Supabase. Left from Phase 5: the instructor's offline build.
+- **New look, 30 December:** petrol green, orange and mustard in place of cream. See `design.md`.
+- The user decided against the 200-student load test.
 - Free play was removed for students and kept for the instructor, at the user's request.
 - The user expects up to 60 students. Keep the 200-student target as headroom.
 - The user confirmed the branch and year lists on 30 December.

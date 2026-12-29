@@ -115,7 +115,7 @@ describe('state', () => {
   it('sends a tiny reply when nothing changed, and everything when it did', async () => {
     const { b } = await join();
     const full = (await b.get('/state')).body as FullState;
-    expect(Object.keys((await b.get(`/state?v=${full.v}`)).body)).toEqual(['v', 'registered']);
+    expect(Object.keys((await b.get(`/state?v=${full.v}`)).body)).toEqual(['v', 'registered', 'help']);
     await unlock();
     await act({ action: 'announce', text: 'Lab 1 is open' });
     const next = (await b.get(`/state?v=${full.v}`)).body as FullState;
@@ -212,6 +212,67 @@ describe('labs 2 and 3', () => {
       item('timing', 4, { round: 0 }),
     ];
     expect((await send(b, ...bad)).map((r) => r.accepted)).toEqual(bad.map(() => false));
+  });
+});
+
+describe('classroom tools', () => {
+  it('attention reaches every student, counts down and can be released', async () => {
+    const { b } = await join();
+    const before = (await b.get('/state')).body as FullState;
+    expect(before.attentionS).toBe(0);
+    await act({ action: 'attention', on: true });
+    const during = (await b.get(`/state?v=${before.v}`)).body as FullState;
+    expect(during.attentionS).toBeGreaterThan(290);
+    expect(during.attentionS).toBeLessThanOrEqual(300);
+    expect((await overview()).workshop.attentionS).toBeGreaterThan(290);
+    expect((await overview('live')).workshop.attentionS).toBe(0);
+    await act({ action: 'attention', on: false });
+    expect((await b.get(`/state?v=${during.v}`)).body.attentionS).toBe(0);
+  });
+  it('attention that ran out is off', async () => {
+    const { b } = await join();
+    await act({ action: 'attention', on: true });
+    await server.db.query(`update workshops set attention_until = now() - interval '1 second' where id = 'test'`);
+    expect((await b.get('/state')).body.attentionS).toBe(0);
+    expect((await overview()).workshop.attentionS).toBe(0);
+  });
+  it('a student asks for help, keeps their place, and is told when it is cleared', async () => {
+    const { b } = await join();
+    const { v } = (await b.get('/state')).body;
+    expect((await browser().post('/help', { on: true })).status).toBe(401);
+    await b.post('/help', { on: true });
+    await server.db.query(`update participants set help_at = now() - interval '90 seconds'`);
+    await b.post('/help', { on: true });
+    const [p] = (await overview()).participants;
+    expect(p!.helpS).toBeGreaterThanOrEqual(90);
+    expect((await b.get(`/state?v=${v}`)).body.help).toBe(true);
+    await act({ action: 'helped', id: p!.id });
+    expect((await b.get(`/state?v=${v}`)).body.help).toBe(false);
+  });
+  it('class results use first answers, and carry no names', async () => {
+    const all = [await join({ name: 'Secret Person' }), await join()];
+    for (const lab of ['orbits', 'positioning', 'timing']) await act({ action: 'lab', lab, state: 'open' });
+    const item = (lab: string, mission: number, inputs: unknown) => ({ id: randomUUID(), lab, mission, inputs, hints: 0, ageS: 1 });
+    for (const [i, { b, me }] of all.entries()) {
+      const { truth } = positionMission(3, me.seed);
+      const good = solveTimingMission(timingMission(1, me.seed));
+      const m = orbitMission(1, me.seed);
+      await send(
+        b,
+        item('positioning', 3, { round: 0, xKm: Math.round(truth.xKm * 10 + 20) / 10, yKm: truth.yKm }),
+        item('positioning', 3, solvePositionMission(positionMission(3, me.seed))),
+        item('timing', 1, i ? good : { ...good, satellite: (good.satellite! + 1) % 6 }),
+        ...(i ? [attempt(me.seed, 1, { ...START_RELEASE, altitudeKm: m.fixedAltitudeKm! })] : []),
+        attempt(me.seed, 1),
+      );
+    }
+    const { body, text } = await admin.get('/admin/results?w=test');
+    expect(body.missions[0]).toEqual({ lab: 'orbits', mission: 1, tried: 2, passed: 2, typicalTries: 1.5 });
+    expect(body.errorsKm).toHaveLength(2);
+    for (const e of body.errorsKm) expect([e.x, e.y]).toEqual([expect.closeTo(2, 6), expect.closeTo(0, 6)]);
+    expect(body.firstFinds).toEqual({ found: 1, total: 2 });
+    expect(text).not.toMatch(/Secret|ENG-/);
+    expect((await browser().get('/admin/results?w=test')).status).toBe(401);
   });
 });
 

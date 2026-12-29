@@ -3,7 +3,7 @@ import { signInAsInstructor } from './host';
 
 test.beforeEach(({ page }) => signInAsInstructor(page));
 
-for (const id of ['D01', 'D02', 'D03', 'D04', 'D06']) {
+for (const id of ['D01', 'D02', 'D03', 'D04', 'D06', 'D12']) {
   test(`${id} runs in both modes and fits the screen`, async ({ page }) => {
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
@@ -51,6 +51,23 @@ test('keyboard controls work, and changing mode keeps the settings', async ({ pa
   await page.keyboard.press('m');
   await expect(page.getByRole('button', { name: 'Engineering' })).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByRole('textbox', { name: 'Eccentricity' })).toHaveValue('0.30');
+});
+
+test('trilateration tells the story of one, two, three and the clock', async ({ page }) => {
+  await page.goto('/demos/D12');
+  const group = (name: string) => page.getByRole('group', { name, exact: true });
+  await expect(page.getByText('1 satellite: anywhere on the circle')).toBeVisible();
+  await group('Satellites').getByRole('button', { name: '2' }).click();
+  await expect(page.getByText('2 satellites: two places. Only one is on Earth')).toBeVisible();
+  await group('Satellites').getByRole('button', { name: '3' }).click();
+  await expect(page.locator('dd').first()).toHaveText('0km');
+  await page.getByRole('textbox', { name: 'Receiver clock error' }).fill('5');
+  await page.getByRole('textbox', { name: 'Receiver clock error' }).press('Enter');
+  await expect(page.getByText('Receiver clock wrong: the circles no longer meet')).toBeVisible();
+  expect(Number((await page.locator('dd').first().innerText()).replace(/\D/g, ''))).toBeGreaterThan(100);
+  await page.getByRole('button', { name: 'Position + clock' }).click();
+  await expect(page.locator('dd').first()).toHaveText('0km');
+  await expect(page.locator('dd').nth(1)).toHaveText('5.0ms');
 });
 
 test('students neither see nor download the demonstrations', async ({ page, request }) => {

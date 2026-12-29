@@ -22,6 +22,7 @@ async function openSession(db: Queries, participantId: string): Promise<string> 
 const FIND = `
   select p.*, p.last_seen_at < now() - interval '60 seconds' as stale,
     w.name as workshop_name, w.is_test, w.status, w.labs, w.opened, w.version,
+    greatest(0, extract(epoch from w.attention_until - now()))::float8 as attention_s,
     (select count(*)::int from participants c where c.workshop_id = w.id) as registered
   from participants p join workshops w on w.id = p.workshop_id`;
 
@@ -48,6 +49,8 @@ async function fullState(db: Queries, p: Row): Promise<FullState> {
     me: { engineerId: engineerId(p.number), name: p.name, branch: p.branch, year: p.year, seed: p.seed },
     workshop: { name: p.workshop_name, isTest: p.is_test, status: p.status },
     labs: labStates(p.labs),
+    attentionS: p.attention_s ?? 0,
+    help: p.help_at !== null,
     announcements: notices.map((n) => ({ id: n.id, text: n.text, at: new Date(n.created_at).toISOString() })),
     progress,
   };
@@ -55,7 +58,7 @@ async function fullState(db: Queries, p: Row): Promise<FullState> {
 
 export async function getState(db: Queries, token: string | undefined, version: string | null): Promise<FullState | SameState> {
   const p = await findStudent(db, token);
-  return version === String(p.version) ? { v: p.version, registered: p.registered } : fullState(db, p);
+  return version === String(p.version) ? { v: p.version, registered: p.registered, help: p.help_at !== null } : fullState(db, p);
 }
 
 export async function register(db: Db, body: Row, ip: string): Promise<{ token: string; joined: Joined }> {
@@ -107,6 +110,14 @@ export async function rejoin(db: Db, body: Row, ip: string): Promise<{ token: st
   }
   const token = await openSession(db, p.id);
   return { token, joined: { ...(await fullState(db, await findStudent(db, token))), rejoinCode: code } };
+}
+
+/** Asking twice keeps the first time, so nobody loses their place in the queue. */
+export async function askForHelp(db: Queries, token: string | undefined, body: Row): Promise<{ help: boolean }> {
+  const p = await findStudent(db, token);
+  const on = body.on === true;
+  await db.query('update participants set help_at = case when $2::boolean then coalesce(help_at, now()) end where id = $1', [p.id, on]);
+  return { help: on };
 }
 
 export async function submit(db: Db, token: string | undefined, body: Row): Promise<{ results: Verdict[] }> {

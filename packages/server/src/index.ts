@@ -1,6 +1,6 @@
-import { act, exportCsv, login, logout, newRejoinCode, overview, requireAdmin } from './admin.ts';
+import { act, classResults, exportCsv, login, logout, newRejoinCode, overview, requireAdmin } from './admin.ts';
 import { ApiError, type Db, type Row } from './core.ts';
-import { getState, register, rejoin, submit } from './student.ts';
+import { askForHelp, getState, register, rejoin, submit } from './student.ts';
 
 export { hashPassword, type Db } from './core.ts';
 
@@ -57,6 +57,8 @@ export function createApi({ db, adminPasswordHash }: ApiConfig) {
         }
         case 'POST /submissions':
           return json(await submit(db, student, await readBody(request)));
+        case 'POST /help':
+          return json(await askForHelp(db, student, await readBody(request)));
         case 'POST /admin/login':
           return json({ ok: true }, 200, cookie(ADMIN, await login(db, (await readBody(request)).password, adminPasswordHash, ip), DAY / 2, 'Strict'));
       }
@@ -70,6 +72,8 @@ export function createApi({ db, adminPasswordHash }: ApiConfig) {
             return json({ ok: true });
           case 'GET /admin/overview':
             return json(await overview(db, w));
+          case 'GET /admin/results':
+            return json(await classResults(db, w));
           case 'POST /admin/state':
             await act(db, w, await readBody(request));
             return json(await overview(db, w));

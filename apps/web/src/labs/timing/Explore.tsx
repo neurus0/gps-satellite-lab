@@ -98,7 +98,7 @@ function Question({ panel, onReady }: { panel: PanelId; onReady: () => void }) {
   const [picked, setPicked] = useState<number | null>(null);
   const correct = picked === answer;
   return (
-    <fieldset className="mt-1 border-t border-rule pt-2">
+    <fieldset className="mt-1 border-t border-rule pt-2 short:mt-0 short:pt-1">
       <legend className="float-left mb-1 w-full font-medium">{question}</legend>
       <div className="clear-both flex flex-wrap gap-2">
         {options.map((o, i) => (

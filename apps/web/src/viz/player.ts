@@ -5,6 +5,10 @@ interface Snapshot {
   playing: boolean;
 }
 
+/** While held, simulations freeze where they are and then carry on. Used when the instructor wants attention. */
+let held = false;
+export const holdPlayers = (on: boolean) => void (held = on);
+
 /**
  * Simulated clock. It only says what time it is; positions come from the physics engine for that
  * exact time, so a slow laptop drops frames but never shows a wrong orbit.
@@ -67,7 +71,7 @@ export class Player {
 
   private tick = (at: number) => {
     // A hidden tab or a stall must not make the satellite jump.
-    const passed = this.last ? Math.min(0.1, (at - this.last) / 1000) : 0;
+    const passed = held ? 0 : this.last ? Math.min(0.1, (at - this.last) / 1000) : 0;
     this.last = at;
     this.moveTo(this.now.timeS + passed * this.rate * this.speed);
     if (this.now.playing) this.frame = requestAnimationFrame(this.tick);

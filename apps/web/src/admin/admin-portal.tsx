@@ -6,10 +6,12 @@ import { Button, LinkButton } from '../components/Button';
 import { Choice } from '../components/Choice';
 import { Problem, TextField } from '../components/Field';
 import { Announcement } from '../components/Messages';
+import { LabPatch } from '../components/LabPatch';
 import { Panel, Readout } from '../components/Panel';
 import { Status, type StatusKind } from '../components/Status';
-import { clock } from '../time';
+import { clock, minutesLeft } from '../time';
 import { AdminGate } from './admin-gate';
+import { Results } from './class-results';
 
 const LAB_STATUS: Record<LabState, { kind: StatusKind; name: string }> = {
   locked: { kind: 'locked', name: 'Locked' },
@@ -45,7 +47,7 @@ function MissionControl() {
   const [data, setData] = useState<Overview | null>(null);
   const [link, setLink] = useState<'online' | 'offline'>('online');
   const [problem, setProblem] = useState<string | null>(null);
-  const [projecting, setProjecting] = useState(false);
+  const [projecting, setProjecting] = useState<'view' | 'results' | null>(null);
   const wanted = useRef(id);
   wanted.current = id;
 
@@ -92,10 +94,11 @@ function MissionControl() {
     window.location.reload();
   };
 
-  if (projecting && data) return <Projection data={data} onClose={() => setProjecting(false)} />;
+  if (projecting === 'view' && data) return <Projection data={data} onClose={() => setProjecting(null)} />;
+  if (projecting === 'results' && data) return <Results workshop={id} isTest={data.workshop.isTest} onClose={() => setProjecting(null)} />;
   return (
     <>
-      <header className="border-b border-ink">
+      <header>
         <div className="mx-auto flex max-w-[1680px] flex-wrap items-center gap-x-5 gap-y-2 px-5 py-2.5">
           <h1 className="text-[24px]">Mission Control</h1>
           <Choice
@@ -107,12 +110,16 @@ function MissionControl() {
           />
           {link === 'online' ? <Status kind="ready">Online</Status> : <Status kind="warning">Offline. Showing older data</Status>}
           <span className="flex-1" />
-          <Button disabled={!data} onClick={() => setProjecting(true)}>
+          <Button disabled={!data} onClick={() => setProjecting('view')}>
             Projection view
+          </Button>
+          <Button disabled={!data} onClick={() => setProjecting('results')}>
+            Class results
           </Button>
           <LinkButton href="/demos">Labs and demonstrations</LinkButton>
           <Button onClick={signOut}>Sign out</Button>
         </div>
+        <div className="stripe" />
       </header>
       {!data ? (
         <p className="mx-auto max-w-[1680px] px-5 pt-8">Loading the workshop…</p>
@@ -129,12 +136,13 @@ function MissionControl() {
               </p>
             )}
             <Problem>{problem}</Problem>
+            <AttentionControl data={data} act={act} />
             <Labs data={data} act={act} />
             <Announce data={data} act={act} />
             <Entry data={data} act={act} />
             <Closing data={data} act={act} />
           </div>
-          <Engineers data={data} />
+          <Engineers data={data} act={act} />
         </main>
       )}
     </>
@@ -156,6 +164,57 @@ const Section = ({ title, aside, children }: { title: string; aside?: ReactNode;
     {children}
   </section>
 );
+
+function AttentionControl({ data, act }: Part) {
+  const { attentionS } = data.workshop;
+  const [end, setEnd] = useState(0);
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => {
+    setEnd(attentionS > 0 ? Date.now() + attentionS * 1000 : 0);
+    setNow(Date.now());
+  }, [data, attentionS]);
+  useEffect(() => {
+    if (!end) return;
+    const timer = setInterval(() => setNow(Date.now()), 500);
+    return () => clearInterval(timer);
+  }, [end]);
+  const on = end > now;
+  return (
+    <Section title="Eyes on me" aside={on ? <Status kind="active">On, {minutesLeft((end - now) / 1000)} left</Status> : <Status kind="ready">Off</Status>}>
+      <div className="flex items-center gap-4">
+        <Button variant={on ? 'primary' : 'secondary'} disabled={!on && data.workshop.status === 'ended'} onClick={() => act({ action: 'attention', on: !on })}>
+          {on ? 'Give screens back' : 'Pause every screen'}
+        </Button>
+        <p className="flex-1 text-[14px] leading-5 text-ink-2">Takes up to 12 seconds to reach everyone, so say it aloud too. Ends by itself after 5 minutes.</p>
+      </div>
+    </Section>
+  );
+}
+
+/** Longest wait first. */
+function HelpQueue({ data, act }: Part) {
+  const waiting = data.participants.filter((p) => p.helpS !== null).sort((a, b) => b.helpS! - a.helpS!);
+  if (!waiting.length) return null;
+  return (
+    <section aria-label="Help requests" className="border-l-4 border-orange bg-paper-2 px-4 py-3">
+      <h2 className="text-[20px]">
+        {waiting.length} {waiting.length === 1 ? 'student needs' : 'students need'} help
+      </h2>
+      <ul className="mt-1.5 max-h-[190px] overflow-auto">
+        {waiting.map((p) => (
+          <li key={p.id} className="flex items-center gap-4 border-t border-rule py-1.5">
+            <span className="num">{p.engineerId}</span>
+            <span className="min-w-0 flex-1">{p.name}</span>
+            <span className="text-ink-2-panel">{p.helpS! < 60 ? 'Just now' : `${Math.floor(p.helpS! / 60)} min`}</span>
+            <button type="button" className="underline" aria-label={`${p.engineerId} has been helped`} onClick={() => act({ action: 'helped', id: p.id })}>
+              Helped
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
 
 function Labs({ data, act }: Part) {
   const ended = data.workshop.status === 'ended';
@@ -299,7 +358,7 @@ function Confirm({ name, warning, onYes }: { name: string; warning: string; onYe
   );
 }
 
-function Engineers({ data }: { data: Overview }) {
+function Engineers({ data, act }: Part) {
   const all = data.participants;
   const [search, setSearch] = useState('');
   const [branch, setBranch] = useState('');
@@ -327,6 +386,7 @@ function Engineers({ data }: { data: Overview }) {
   );
   return (
     <div className="col-span-7 space-y-4">
+      <HelpQueue data={data} act={act} />
       <Panel dark>
         <dl className="grid grid-cols-3 gap-4 px-4 py-3">
           <Readout label="Registered" value={String(all.length)} />
@@ -402,12 +462,13 @@ function Projection({ data, onClose }: { data: Overview; onClose: () => void }) 
   const open = labs.findLast((l) => l.state === 'open');
   const notice = announcements[0];
   return (
-    <main className="flex min-h-dvh flex-col px-14 py-10">
+    <main className="relative flex min-h-dvh flex-col px-14 py-10">
       <div className="flex items-start justify-between gap-8">
-        <h1 className="text-[44px]">{workshop.isTest ? 'Test workshop' : 'Virtual Space Engineering Laboratory'}</h1>
+        <h1 className="text-[60px] leading-none">{workshop.isTest ? 'Test workshop' : 'Virtual Space Engineering Laboratory'}</h1>
         <Button onClick={onClose}>Close</Button>
       </div>
-      <dl className="mt-10 grid grid-cols-[3fr_2fr] gap-10 border-t-2 border-ink pt-8 text-[22px]">
+      <div className="stripe mt-8" />
+      <dl className="grid grid-cols-[3fr_2fr] gap-10 pt-8 text-[22px]">
         <div>
           <dt>Open this address</dt>
           <dd className="num mt-2 text-[44px] leading-[52px] [overflow-wrap:anywhere]">{window.location.host}</dd>
@@ -418,7 +479,9 @@ function Projection({ data, onClose }: { data: Overview; onClose: () => void }) 
         </div>
         <div>
           <dt>Now</dt>
-          <dd className="mt-2 font-heading text-[36px] leading-[42px]">{open ? `${open.name} is open` : workshop.status === 'ended' ? 'The workshop has finished' : 'Waiting for the next laboratory'}</dd>
+          <dd className="mt-3 flex items-center gap-5 font-heading text-[40px] leading-[46px]">
+            {open && <LabPatch lab={open.id} size={110} />}
+            {open ? `${open.name} is open` : workshop.status === 'ended' ? 'The workshop has finished' : 'Waiting for the next laboratory'}</dd>
         </div>
         <div>
           <dt>Engineers registered</dt>

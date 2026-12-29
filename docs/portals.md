@@ -31,18 +31,18 @@ Each submission also shows Provisional, Confirmed or Rejected.
 
 - Students get missions only: graded, with some information hidden. **Never offer students free play.** They would use it instead of working things out.
 - Three hints per mission, opened one at a time. Hints carry no penalty, but usage is recorded.
-- **Need help** button: raises a flag for the instructor. The student can cancel it.
+- **Need help?** button in the header of every student page. The instructor sees a queue, longest wait first, and marks each as helped. If the network is down, it tells the student to raise a hand.
 - Stretch goals never block completion.
 
 ### Attention mode
 
-- Covers the lab with "ATTENTION — MISSION CONTROL", and pauses the simulation without losing its state.
+- Covers the page with "Eyes on the front", and pauses the simulation without losing its state.
 - Ends when the instructor releases it, or **automatically after 5 minutes**, so a disconnected student is never stuck. The browser counts down from the time remaining when it received the state, because laptop clocks can be wrong.
 - It can take about 12 seconds to reach everyone. The instructor should also say it aloud.
 
 ## Admin: Mission Control
 
-Built in Phase 3: labs, announcements, registration, participants, CSV, projection view with the join address and event code. Left for Phase 5: attention mode, help requests, class results, merging duplicates.
+Built in Phase 3: labs, announcements, registration, participants, CSV, projection view with the join address and event code. Built 30 December: attention mode, help requests, class results. Not built: merging duplicates.
 
 Choose **Test** for practice and **Live** on the day. Each has its own event code, and students join whichever one their code belongs to.
 

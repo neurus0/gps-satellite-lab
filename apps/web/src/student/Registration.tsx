@@ -23,7 +23,9 @@ export function Registration() {
   return (
     <main className="mx-auto grid w-full max-w-[1680px] grid-cols-12 gap-6 px-5 pb-8 pt-8 short:pt-5 max-lg:block max-lg:space-y-8">
       <div className="col-span-5 pr-6">
-        <h1 className="text-[36px]">{mode === 'new' ? 'Register for the workshop' : 'Rejoin the workshop'}</h1>
+        <p className="label text-amber-text">Alegria 2027, Satellite and GPS workshop</p>
+        <h1 className="mt-2 text-[52px] leading-[1.02] short:text-[38px]">{mode === 'new' ? 'Join the ground crew' : 'Welcome back, engineer'}</h1>
+        <p className="mt-2 text-[18px] short:hidden">{mode === 'new' ? 'Register here. Then launch satellites, find a hidden receiver and hunt a faulty clock.' : 'Enter your code to carry on where you stopped.'}</p>
         {returning && <p className="mt-3">This laptop has been signed out. Rejoin to carry on where you stopped.</p>}
         <div className="mb-5 mt-5 flex">
           <Choice
@@ -133,7 +135,7 @@ export function SaveYourCode() {
   const { state, rejoinCode } = useStudent();
   return (
     <main className="mx-auto w-full max-w-[1680px] px-5 pt-12 short:pt-6">
-      <h1 className="text-[36px]">Welcome, {state!.me.name}</h1>
+      <h1 className="text-[52px] leading-none">Welcome aboard, {state!.me.name}</h1>
       <p className="mt-3 max-w-[56ch]">Take a photo of this screen. If your laptop restarts or you change to another one, the rejoin code brings your work back.</p>
       <dl className="on-graphite my-7 inline-grid grid-cols-2 gap-x-16 rounded-panel bg-graphite px-8 py-6 text-instrument-text">
         <dt className="label text-instrument-2">Engineer ID</dt>

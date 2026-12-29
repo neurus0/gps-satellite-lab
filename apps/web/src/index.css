@@ -12,30 +12,30 @@
 /* Tokens from docs/design.md. The default Tailwind palette, radii and shadows are switched off. */
 @theme {
   --color-*: initial;
-  --color-paper: #f4f1e8;
-  --color-paper-2: #e8e3d5;
-  --color-ink: #292c29;
-  --color-ink-2: #686b64;
-  --color-ink-2-panel: #62645e;
-  --color-orange: #c65d32;
-  --color-orange-button: #ac4e28;
-  --color-orange-pressed: #8f3f1f;
-  --color-orange-text: #9f4b28;
-  --color-orange-light: #da8b6b;
-  --color-burgundy: #8c3746;
-  --color-olive: #668052;
-  --color-olive-text: #556a44;
-  --color-olive-light: #89a674;
-  --color-amber: #c49a46;
-  --color-amber-text: #7a5f27;
-  --color-rust: #b5493d;
-  --color-rust-text: #a84439;
-  --color-rust-light: #d58b83;
-  --color-rule: #c8c4b8;
-  --color-graphite: #252824;
-  --color-graphite-line: #50554d;
-  --color-instrument-text: #e8e3d5;
-  --color-instrument-2: #a9a899;
+  --color-paper: #12302e;
+  --color-paper-2: #1b4340;
+  --color-ink: #f7edd6;
+  --color-ink-2: #a9beb4;
+  --color-ink-2-panel: #b6c9be;
+  --color-orange: #ee6c34;
+  --color-orange-button: #f2773f;
+  --color-orange-pressed: #ff9a66;
+  --color-orange-text: #ff9f70;
+  --color-orange-light: #ff9f70;
+  --color-burgundy: #e8a0ac;
+  --color-olive: #8fbf6b;
+  --color-olive-text: #a9d585;
+  --color-olive-light: #a9d585;
+  --color-amber: #f3b944;
+  --color-amber-text: #f3b944;
+  --color-rust: #ff8d95;
+  --color-rust-text: #ffa3a8;
+  --color-rust-light: #ffa3a8;
+  --color-rule: #3d6661;
+  --color-graphite: #0a1f1e;
+  --color-graphite-line: #31534f;
+  --color-instrument-text: #f7edd6;
+  --color-instrument-2: #a3b8ae;
 
   --font-heading: 'Space Grotesk', 'IBM Plex Sans', system-ui, sans-serif;
   --font-sans: 'IBM Plex Sans', system-ui, sans-serif;
@@ -49,9 +49,10 @@
 }
 
 @layer base {
-  html { background: var(--color-paper); color: var(--color-ink); }
+  html { background: var(--color-paper); color: var(--color-ink); color-scheme: dark; }
   body { font-family: var(--font-sans); font-size: 16px; line-height: 1.55; font-synthesis: none; }
-  body { min-height: 100dvh; background: url('/grain.png'); }
+  body { min-height: 100dvh; }
+  select option { background: var(--color-paper); }
   h1, h2, h3 { font-family: var(--font-heading); font-weight: 500; letter-spacing: -0.02em; line-height: 1.15; }
   button { cursor: pointer; }
   button:disabled, [aria-disabled='true'] { cursor: not-allowed; }
@@ -63,6 +64,8 @@
 @layer components {
   /* Uppercase instrument label */
   .label { font-family: var(--font-mono); font-weight: 500; font-size: 12px; line-height: 16px; letter-spacing: 0.04em; text-transform: uppercase; }
+  /* Three bands, as painted on 1970s spacecraft and ground stations. */
+  .stripe { height: 6px; background: linear-gradient(var(--color-orange) 0 2px, var(--color-amber) 2px 4px, var(--color-ink) 4px 6px); }
   .num { font-family: var(--font-mono); font-weight: 500; font-variant-numeric: tabular-nums; }
 }
 
@@ -84,6 +87,10 @@
 /* Projection sizes: body 22 px, labels 18 px, readouts 34 px and up. */
 .projection { zoom: 1.4; }
 .projection .label { font-size: 13px; }
+
+/* A satellite going round. The time per lap is set where it is used. */
+@keyframes lap { to { transform: rotate(-360deg); } }
+.lap { transform-origin: 0 0; animation: lap linear infinite; }
 
 @keyframes stamp { from { opacity: 0; transform: rotate(-3deg) scale(1.25); } to { opacity: 1; transform: rotate(-3deg) scale(1); } }
 .stamp { transform: rotate(-3deg); animation: stamp 200ms ease-out; }

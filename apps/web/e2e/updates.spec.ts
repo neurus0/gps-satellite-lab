@@ -65,7 +65,7 @@ test('a broken download says so, then finishes later', async ({ page }, info) =>
   const v1 = info.outputPath('v1');
   await make(v1);
   const { site, url, close } = await host(v1);
-  site.broken = 'grain.png';
+  site.broken = 'plex-mono-500.woff2';
   await page.goto(url);
   await expect(page.getByText('Offline copy incomplete')).toBeVisible();
   site.broken = '';

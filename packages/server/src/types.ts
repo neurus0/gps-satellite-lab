@@ -32,6 +32,10 @@ export interface FullState {
   me: Me;
   workshop: { name: string; isTest: boolean; status: WorkshopStatus };
   labs: Record<LabId, LabState>;
+  /** Seconds left of "eyes on the front". 0 when it is off. */
+  attentionS: number;
+  /** This student is waiting for help. */
+  help: boolean;
   announcements: Notice[];
   progress: Partial<Record<LabId, Record<number, MissionProgress>>>;
 }
@@ -39,6 +43,7 @@ export interface FullState {
 export interface SameState {
   v: number;
   registered: number;
+  help: boolean;
 }
 
 export interface Joined extends FullState {
@@ -68,11 +73,13 @@ export interface AdminParticipant {
   branch: string;
   year: string;
   online: boolean;
+  /** Seconds since they asked for help, or null. */
+  helpS: number | null;
   labs: Partial<Record<LabId, { attempts: number; passed: number[] }>>;
 }
 
 export interface Overview {
-  workshop: { id: WorkshopId; name: string; isTest: boolean; status: WorkshopStatus; eventCode: string; registrationOpen: boolean };
+  workshop: { id: WorkshopId; name: string; isTest: boolean; status: WorkshopStatus; eventCode: string; registrationOpen: boolean; attentionS: number };
   labs: { id: LabId; name: string; state: LabState; started: number; completed: number }[];
   participants: AdminParticipant[];
   announcements: Notice[];
@@ -81,11 +88,22 @@ export interface Overview {
 export type AdminAction =
   | { action: 'lab'; lab: LabId; state: LabState }
   | { action: 'announce'; text: string }
+  | { action: 'attention'; on: boolean }
+  | { action: 'helped'; id: string }
   | { action: 'registration'; open: boolean }
   | { action: 'code'; code: string }
   | { action: 'end' }
   | { action: 'reopen' }
   | { action: 'reset' };
+
+/** Class results. Contains no names or IDs, because it is projected. */
+export interface ClassResults {
+  missions: { lab: LabId; mission: number; tried: number; passed: number; /** Median tries up to the first pass. */ typicalTries: number | null }[];
+  /** Lab 2, Mission 3: error of each student's first answer from their own true position, km. */
+  errorsKm: { x: number; y: number }[];
+  /** Lab 3, Mission 1: how many first answers named the faulty satellite. */
+  firstFinds: { found: number; total: number };
+}
 
 export const EXPORTS = ['attendance', 'completion', 'submissions', 'summary'] as const;
 export type ExportKind = (typeof EXPORTS)[number];

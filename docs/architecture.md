@@ -131,6 +131,14 @@ Pause drawing when a simulation is idle or hidden.
 
 Proven on 30 December: the Supabase connection, its certificate and routing to the function. Not yet proven: many students at once.
 
+**New database files.** Run every new file in `db/migrations/` in the Supabase SQL editor **before** pushing the code that needs it. The API fails on every request if a column is missing.
+
+## If the database goes down
+
+- Labs that are already open keep working. Attempts are graded on the laptop, marked Provisional, and sent when it returns.
+- Not possible until it returns: registering, rejoining on another laptop, opening a lab, announcements, attention, help and class results.
+- The instructor's labs and demos still open.
+
 ## Hosting checks before the event
 
 - Database and functions in or near Mumbai.

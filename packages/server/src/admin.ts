@@ -1,7 +1,7 @@
-import { LABS, labOf } from '@lab/sim';
+import { LABS, labOf, positionMission, timingMission, type LabId, type PositionAnswer, type TimingAnswer } from '@lab/sim';
 import { ApiError, checkPassword, countWrong, csv, guardTries, hash, newCode, newToken, tidyCode, type Db, type Queries, type Row } from './core.ts';
 import { engineerId, labStates } from './student.ts';
-import { EXPORTS, type AdminParticipant, type Overview } from './types.ts';
+import { EXPORTS, type AdminParticipant, type Overview, type ClassResults } from './types.ts';
 
 /** Both workshops always exist. Practice happens in the test one and can be wiped. */
 export async function ensureWorkshops(db: Queries, codes = { test: newCode(6), live: newCode(6) }) {
@@ -32,14 +32,14 @@ export async function requireAdmin(db: Queries, token: string | undefined) {
 }
 
 async function findWorkshop(db: Queries, id: unknown): Promise<Row> {
-  const [w] = await db.query('select * from workshops where id = $1', [id]);
+  const [w] = await db.query('select *, now() as now from workshops where id = $1', [id]);
   if (!w) throw new ApiError(404, 'no-workshop', 'There is no such workshop.');
   return w;
 }
 
 /** Everyone in a workshop, with the missions they have passed. */
 async function roster(db: Queries, workshopId: string): Promise<(AdminParticipant & { createdAt: Date; lastSeen: Date })[]> {
-  const people = await db.query(`select *, last_seen_at > now() - interval '2 minutes' as online from participants where workshop_id = $1 order by number`, [workshopId]);
+  const people = await db.query(`select *, last_seen_at > now() - interval '2 minutes' as online, extract(epoch from now() - help_at)::float8 as help_s from participants where workshop_id = $1 order by number`, [workshopId]);
   const work = await db.query(
     `select participant_id, lab, count(*)::int as attempts, coalesce(array_agg(distinct mission) filter (where passed), '{}') as passed
      from submissions join participants p on p.id = participant_id where p.workshop_id = $1 group by participant_id, lab`,
@@ -48,7 +48,7 @@ async function roster(db: Queries, workshopId: string): Promise<(AdminParticipan
   const byPerson = new Map<string, AdminParticipant['labs']>();
   for (const w of work) byPerson.set(w.participant_id, { ...byPerson.get(w.participant_id), [w.lab]: { attempts: w.attempts, passed: w.passed } });
   return people.map((p) => ({
-    id: p.id, engineerId: engineerId(p.number), name: p.name, branch: p.branch, year: p.year, online: p.online,
+    id: p.id, engineerId: engineerId(p.number), name: p.name, branch: p.branch, year: p.year, online: p.online, helpS: p.help_s,
     labs: byPerson.get(p.id) ?? {}, createdAt: p.created_at, lastSeen: p.last_seen_at,
   }));
 }
@@ -60,7 +60,7 @@ export async function overview(db: Queries, id: unknown): Promise<Overview> {
   const states = labStates(w.labs);
   const notices = await db.query('select id::int, text, created_at from announcements where workshop_id = $1 order by id desc limit 5', [w.id]);
   return {
-    workshop: { id: w.id, name: w.name, isTest: w.is_test, status: w.status, eventCode: w.event_code, registrationOpen: w.registration_open },
+    workshop: { id: w.id, name: w.name, isTest: w.is_test, status: w.status, eventCode: w.event_code, registrationOpen: w.registration_open, attentionS: Math.max(0, w.attention_until ? (new Date(w.attention_until).getTime() - new Date(w.now).getTime()) / 1000 : 0) },
     labs: LABS.map((lab) => ({
       id: lab.id, name: lab.name, state: states[lab.id],
       started: people.filter((p) => p.labs[lab.id]).length,
@@ -91,6 +91,10 @@ export async function act(db: Db, id: unknown, body: Row) {
       await db.query('insert into announcements (workshop_id, text) values ($1, $2)', [w.id, text]);
       return void (await bump('status = status'));
     }
+    case 'attention':
+      return void (await bump(body.on === true ? `attention_until = now() + interval '5 minutes'` : 'attention_until = null'));
+    case 'helped':
+      return void (await db.query('update participants set help_at = null where workshop_id = $1 and id::text = $2', [w.id, body.id]));
     case 'registration':
       return void (await db.query('update workshops set registration_open = $2 where id = $1', [w.id, body.open === true]));
     case 'code': {
@@ -101,7 +105,7 @@ export async function act(db: Db, id: unknown, body: Row) {
       return void (await db.query('update workshops set event_code = $2 where id = $1', [w.id, code]));
     }
     case 'end':
-      return void (await bump(`status = 'ended'`));
+      return void (await bump(`status = 'ended', attention_until = null`));
     case 'reopen':
       return void (await bump(`status = case when opened = '{}' then 'waiting' else 'running' end`));
     case 'reset':
@@ -109,7 +113,7 @@ export async function act(db: Db, id: unknown, body: Row) {
       return db.tx(async (q) => {
         await q.query('delete from participants where workshop_id = $1', [w.id]);
         await q.query('delete from announcements where workshop_id = $1', [w.id]);
-        await q.query(`update workshops set status = 'waiting', labs = '{}', opened = '{}', registration_open = true, last_number = 0, version = version + 1 where id = $1 and is_test`, [w.id]);
+        await q.query(`update workshops set status = 'waiting', labs = '{}', opened = '{}', attention_until = null, registration_open = true, last_number = 0, version = version + 1 where id = $1 and is_test`, [w.id]);
       });
     default:
       throw new ApiError(400, 'bad-request', 'That action does not exist.');
@@ -122,6 +126,35 @@ export async function newRejoinCode(db: Queries, workshopId: unknown, participan
   const rows = await db.query('update participants set rejoin_hash = $3 where workshop_id = $1 and id::text = $2 returning 1', [workshopId, participantId, hash(code)]);
   if (!rows.length) throw new ApiError(404, 'no-participant', 'That engineer is no longer registered.');
   return { code };
+}
+
+/** Everything is worked out again from the stored answers. First tries only where retries would flatter the class. */
+export async function classResults(db: Queries, id: unknown): Promise<ClassResults> {
+  const w = await findWorkshop(db, id);
+  const tries = await db.query(
+    `select lab, mission, count(*)::int as tried, count(first_pass)::int as passed, percentile_cont(0.5) within group (order by first_pass)::float8 as typical
+     from (select lab, mission, participant_id, min(attempt) filter (where passed) as first_pass from submissions s join participants p on p.id = s.participant_id
+       where p.workshop_id = $1 group by lab, mission, participant_id) t group by lab, mission`,
+    [w.id],
+  );
+  const first = (lab: LabId, mission: number) =>
+    db.query('select p.seed, s.inputs from submissions s join participants p on p.id = s.participant_id where p.workshop_id = $1 and s.lab = $2 and s.mission = $3 and s.attempt = 1', [w.id, lab, mission]);
+  const positions = await first('positioning', 3);
+  const faults = await first('timing', 1);
+  return {
+    missions: LABS.flatMap((l) =>
+      l.missions.map((mission) => {
+        const t = tries.find((r) => r.lab === l.id && r.mission === mission);
+        return { lab: l.id, mission, tried: t?.tried ?? 0, passed: t?.passed ?? 0, typicalTries: t?.typical ?? null };
+      }),
+    ),
+    errorsKm: positions.map((r) => {
+      const a = r.inputs as PositionAnswer;
+      const { truth } = positionMission(3, r.seed, a.round);
+      return { x: a.xKm - truth.xKm, y: a.yKm - truth.yKm };
+    }),
+    firstFinds: { found: faults.filter((r) => timingMission(1, r.seed, (r.inputs as TimingAnswer).round).faulty === (r.inputs as TimingAnswer).satellite).length, total: faults.length },
+  };
 }
 
 const time = (d: Date) => new Date(d).toLocaleString('sv-SE', { timeZone: 'Asia/Kolkata' });

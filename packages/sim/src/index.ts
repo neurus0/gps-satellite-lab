@@ -5,4 +5,5 @@ export * from './orbit/coverage.ts';
 export * from './orbit/missions.ts';
 export * from './gnss/positioning.ts';
 export * from './gnss/timing.ts';
+export * from './gnss/trilateration.ts';
 export * from './labs.ts';

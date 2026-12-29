@@ -153,7 +153,7 @@ test('after a reset, laptops are asked to register again', async ({ page }) => {
   await expect(page.getByText('ENG-001')).toBeVisible();
   await site.act({ action: 'reset' });
   await page.evaluate(() => window.dispatchEvent(new Event('online')));
-  await expect(page.getByRole('heading', { name: 'Register for the workshop' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Join the ground crew' })).toBeVisible();
 });
 
 test('mission control asks before ending or resetting, and projection shows no names', async ({ page }) => {

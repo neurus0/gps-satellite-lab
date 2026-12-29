@@ -5,7 +5,7 @@ Admin only online. All work offline. Each opens full screen in Projection view.
 **Shared controls:** play, pause, reset, speed, labels on/off.
 **Visual mode:** animation and key labels. **Engineering mode:** adds equations, graphs, vectors, values and assumptions. Switching modes keeps the current state.
 
-**Built:** D01, D02, D03, D04, D06, at `/demos`. Space plays or pauses, R resets, M changes mode, F fills the screen.
+**Built:** D01, D02, D03, D04, D06, D12, at `/demos`. Space plays or pauses, R resets, M changes mode, F fills the screen.
 
 The same page lists the instructor's copy of each student lab, with free play. See `portals.md`.
 
