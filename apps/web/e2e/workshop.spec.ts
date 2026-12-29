@@ -11,8 +11,8 @@ test.afterEach(() => site.close());
 
 const fillForm = async (page: Page, name: string) => {
   await page.getByLabel('Full name').fill(name);
-  await page.getByLabel('Branch').selectOption('Computer');
-  await page.getByLabel('Year').selectOption('First year');
+  await page.getByLabel('Branch').selectOption('Computer Science');
+  await page.getByLabel('Year').selectOption('First Year');
   await page.getByLabel('Event code').fill(LOCAL.eventCode.toLowerCase());
 };
 
@@ -38,7 +38,7 @@ test('two browsers complete Lab 1 with the instructor in control, through a disc
   await expect(admin.getByRole('cell', { name: 'Asha Rao' })).toBeVisible(SOON);
 
   // The instructor opens the lab and says so.
-  await admin.getByRole('button', { name: 'Open lab', exact: true }).click();
+  await admin.getByRole('listitem', { name: 'Orbital Mechanics' }).getByRole('button', { name: 'Open lab', exact: true }).click();
   await admin.getByRole('button', { name: /^Lab 1 is open/ }).click();
   await admin.getByRole('button', { name: 'Send' }).click();
   await student.getByRole('link', { name: 'Open laboratory' }).click(SOON);
@@ -64,12 +64,15 @@ test('two browsers complete Lab 1 with the instructor in control, through a disc
   expect((await site.overview()).participants[0]!.labs.orbits!.passed).toEqual([1]);
   await studentBrowser.setOffline(false);
   await expect.poll(async () => (await site.overview()).participants[0]!.labs.orbits!.passed.length, SOON).toBe(3);
-  await expect(admin.getByText('3 of 3 passed, 3 tries')).toBeVisible(SOON);
+  await expect(admin.getByText('3 of 3, 3 tries')).toBeVisible(SOON);
 
-  // Submissions close: only free play is left.
+  // Submissions close: the lab ends for students.
   await admin.getByRole('button', { name: 'Close submissions' }).click();
-  await expect(student.getByText('Submissions closed. Free play is open')).toBeVisible(SOON);
+  await expect(student.getByRole('heading', { name: 'This laboratory has closed' })).toBeVisible(SOON);
   await expect(picker(student)).toHaveCount(0);
+  await student.getByRole('main').getByRole('link', { name: 'Engineer Console' }).click();
+  await expect(student.getByText('Submissions have ended.')).toBeVisible();
+  await expect(student.getByRole('link', { name: 'Open laboratory' })).toHaveCount(0);
 
   // Another laptop picks up the same work with the code.
   const other = await (await browser.newContext()).newPage();
@@ -184,8 +187,23 @@ test('mission control asks before ending or resetting, and projection shows no n
   await expect(page.getByRole('button', { name: 'Reset test workshop' })).toHaveCount(0);
 });
 
+test('a laptop with a state saved before a lab existed shows that lab as locked', async ({ page }) => {
+  await signUp(page, site.url);
+  await page.goto(site.url);
+  await page.getByRole('button', { name: 'I have saved my code' }).or(page.getByRole('heading', { name: 'Engineer Console' })).first().waitFor();
+  await page.evaluate(() => {
+    const saved = JSON.parse(localStorage.getItem('student')!);
+    saved.state.labs = { orbits: 'locked' };
+    localStorage.setItem('student', JSON.stringify(saved));
+  });
+  await page.goto(`${site.url}/lab/timing`);
+  await expect(page.getByRole('heading', { name: 'This laboratory is not open yet' })).toBeVisible();
+  await page.goto(site.url);
+  await expect(page.getByText('Locked', { exact: true })).toHaveCount(3);
+});
+
 test('demonstrations and mission control need the password', async ({ page }) => {
-  for (const path of ['/admin', '/demos', '/demos/D01']) {
+  for (const path of ['/admin', '/demos', '/demos/D01', '/demos/orbits']) {
     await page.goto(site.url + path);
     await expect(page.getByLabel('Instructor password')).toBeVisible();
   }

@@ -4,20 +4,15 @@ import {
 } from '@lab/sim';
 import { useEffect, useMemo, useState } from 'react';
 import { Button } from '../../components/Button';
-import { Calculator } from '../../components/Calculator';
-import { Choice } from '../../components/Choice';
 import { Stamp } from '../../components/Messages';
 import { format } from '../../components/numeric';
 import { Panel, Readout } from '../../components/Panel';
 import { SliderField } from '../../components/SliderField';
-import { Status, StatusIcon, type StatusKind } from '../../components/Status';
 import { prefersReducedMotion, usePlayer, usePlaying, useTime, type Player } from '../../viz/player';
 import { OrbitPlot, type Flight } from './OrbitPlot';
-import { sendAttempt, useStudent } from '../../student/student';
-import { updateProgress, useProgress } from './progress';
+import { useSession } from '../session';
+import { Closed, Confirmation, LabShell, Miss, Strip, Tools, type Mode } from '../shared';
 import { duration, ESCAPE_REACH_KM, explainFailure, explainPass, goalsOf, limitRadius, MISSION_TEXT, OUTCOME, reachFor, targetsOf } from './text';
-
-type Mode = 'missions' | 'free';
 
 const fly = (orbit: Orbit): Flight => {
   const end = flightEnd(orbit, limitRadius(orbit));
@@ -31,9 +26,9 @@ const paceOf = (seconds: number) => Math.max(Math.min(700, seconds / 2.5), secon
 const reachOf = (orbit: Orbit) => (orbit.apogeeKm === null ? ESCAPE_REACH_KM : reachFor(Math.max(orbit.apogeeKm, orbit.release.altitudeKm)));
 
 export function OrbitLab() {
-  const progress = useProgress();
+  const { progress, instructor, closed, attempt } = useSession<Release>();
   const player = usePlayer();
-  const [wanted, setMode] = useState<Mode>('missions');
+  const [mode, setMode] = useState<Mode>(instructor ? 'free' : 'missions');
   const [missionId, setMissionId] = useState<OrbitMissionId>(() => CORE_ORBIT_MISSIONS.find((id) => !progress.passed[id]) ?? 4);
   const mission = useMemo(() => orbitMission(missionId, progress.seed), [missionId, progress.seed]);
   const [inputs, setInputs] = useState<Release>(START_RELEASE);
@@ -41,9 +36,6 @@ export function OrbitLab() {
   const [done, setDone] = useState(false);
   const [passedBefore, setPassedBefore] = useState(false);
 
-  // When submissions close, a flight in progress may finish. After that only free play is left.
-  const closed = useStudent().state?.labs.orbits === 'closed';
-  const mode: Mode = closed && !(wanted === 'missions' && flight) ? 'free' : wanted;
   const graded = mode === 'missions';
   const fixed = graded ? mission.fixedAltitudeKm : undefined;
   const release = useMemo(() => ({ ...inputs, altitudeKm: fixed ?? inputs.altitudeKm }), [inputs, fixed]);
@@ -83,7 +75,7 @@ export function OrbitLab() {
     setPassedBefore(Boolean(progress.passed[mission.id]));
     player.load({ rate: paceOf(next.end.timeS), endS: next.end.timeS, stopAtEnd: !loops, onEnd: () => setDone(true) });
     if (graded) {
-      sendAttempt(mission.id, release, progress.hints[mission.id] ?? 0, gradeOrbit(mission, release).passed);
+      attempt(mission.id, release, gradeOrbit(mission, release).passed);
     }
     if (prefersReducedMotion()) setDone(true);
     else player.play();
@@ -97,29 +89,17 @@ export function OrbitLab() {
   const shownPasses = flight && !done && !passedBefore ? { ...progress.passed, [mission.id]: undefined } : progress.passed;
   const nextId = ORBIT_MISSION_IDS.find((id) => id > missionId);
 
-  return (
-    <main className="mx-auto flex h-[calc(100dvh-48px)] min-h-[560px] w-full max-w-[1680px] flex-col gap-3 px-5 pb-4 pt-3 short:gap-2 short:pb-2.5 short:pt-2 max-lg:h-auto">
-      <div className="flex shrink-0 flex-wrap items-end justify-between gap-x-4 gap-y-2">
-        <h1 className="text-[28px]">Orbital Mechanics</h1>
-        {graded && <MissionPicker current={missionId} passed={shownPasses} onPick={open} />}
-        {closed ? (
-          <Status kind="locked">Submissions closed. Free play is open</Status>
-        ) : (
-          <Choice
-            label="Mode"
-            value={mode}
-            options={[
-              { value: 'missions', name: 'Missions' },
-              { value: 'free', name: 'Free play' },
-            ]}
-            onChange={(m) => {
-              clear();
-              setMode(m);
-            }}
-          />
-        )}
-      </div>
+  // When submissions close, a flight in progress may finish first.
+  if (closed && !flight) return <Closed />;
 
+  return (
+    <LabShell
+      title="Orbital Mechanics" names={MISSION_TEXT} current={missionId} passed={shownPasses} onPick={(id) => open(id as OrbitMissionId)} mode={mode}
+      onMode={(m) => {
+        clear();
+        setMode(m);
+      }}
+    >
       {graded ? <Brief mission={mission} /> : <FreePlay orbit={orbit} />}
 
       <div className="grid min-h-0 flex-1 grid-cols-12 gap-4 max-lg:block max-lg:space-y-4">
@@ -178,11 +158,11 @@ export function OrbitLab() {
               )}
               <Button onClick={() => change(START_RELEASE)}>Reset</Button>
             </div>
-            <Tools key={graded ? mission.id : 'free'} mission={graded ? mission : null} />
+            <Tools key={graded ? mission.id : 'free'} mission={mission.id} hints={graded ? MISSION_TEXT[mission.id].hints : undefined} />
           </div>
         </Panel>
       </div>
-    </main>
+    </LabShell>
   );
 }
 
@@ -191,49 +171,6 @@ function periodReadout(orbit: Orbit | null): { value: string | null; unit?: stri
   if (orbit.periodS === null || orbit.perigeeKm < 0) return { value: 'None' };
   const minutes = orbit.periodS / 60;
   return minutes < 600 ? { value: format(minutes, 1), unit: 'min' } : { value: format(minutes / 60, 1), unit: 'h' };
-}
-
-function MissionPicker({ current, passed, onPick }: { current: OrbitMissionId; passed: Partial<Record<OrbitMissionId, true>>; onPick: (id: OrbitMissionId) => void }) {
-  return (
-    <nav aria-label="Missions" className="flex items-end gap-1">
-      {ORBIT_MISSION_IDS.map((id) => (
-        <button
-          key={id}
-          type="button"
-          aria-current={id === current ? 'step' : undefined}
-          onClick={() => onPick(id)}
-          className="flex h-8 items-center gap-1.5 border-b-2 border-rule px-2.5 text-[15px] text-ink-2 hover:text-ink aria-[current]:border-orange aria-[current]:text-ink"
-        >
-          {passed[id] ? (
-            <span className="text-olive-text">
-              <StatusIcon kind="success" />
-              <span className="sr-only">Completed. </span>
-            </span>
-          ) : (
-            <span className="num text-[13px]">{id}</span>
-          )}
-          {MISSION_TEXT[id].name}
-          {!CORE_ORBIT_MISSIONS.includes(id) && <span className="text-[13px] text-ink-2">(extra)</span>}
-        </button>
-      ))}
-    </nav>
-  );
-}
-
-function Strip({ label, text, items }: { label: string; text: string; items: { name: string; value: string }[] }) {
-  return (
-    <section aria-label={label} className="flex shrink-0 flex-wrap items-center justify-between gap-x-10 gap-y-2 border-y border-rule py-2.5 short:py-1">
-      <p className="max-w-[62ch] flex-1 basis-[380px]">{text}</p>
-      <dl className="flex gap-8">
-        {items.map((g) => (
-          <div key={g.name}>
-            <dt className="label text-ink-2">{g.name}</dt>
-            <dd className="num text-[18px] leading-6">{g.value}</dd>
-          </div>
-        ))}
-      </dl>
-    </section>
-  );
 }
 
 const Brief = ({ mission }: { mission: OrbitMission }) => <Strip label="Mission brief" text={MISSION_TEXT[mission.id].brief} items={goalsOf(mission)} />;
@@ -318,104 +255,5 @@ function Result({ mission, result, flight, coreDone }: { mission: OrbitMission; 
       </>
     );
   const { title, lines } = explainFailure(result, flight.end.kind === 'impact' ? flight.end.timeS : null);
-  const kind: StatusKind = result.outcome === 'unsafe' ? 'warning' : 'failure';
-  return (
-    <>
-      <p className={`flex items-center gap-2 text-[18px] font-medium ${kind === 'warning' ? 'text-amber' : 'text-rust-light'}`}>
-        <StatusIcon kind={kind} size={18} />
-        {title}
-      </p>
-      {lines.map((line) => (
-        <p key={line} className="mt-2 text-[15px] leading-[21px]">
-          {line}
-        </p>
-      ))}
-    </>
-  );
-}
-
-/** Whether the server has checked this pass yet. */
-function Confirmation({ mission }: { mission: OrbitMissionId }) {
-  const verdict = useProgress().latest[mission]?.verdict;
-  const { link } = useStudent();
-  return (
-    <div className="mt-2">
-      {!verdict && (
-        <Status kind="standby" dark>
-          Provisional{link !== 'online' && '. Will send when online'}
-        </Status>
-      )}
-      {verdict?.accepted && (
-        <Status kind={verdict.passed ? 'success' : 'failure'} dark>
-          {verdict.passed ? `Confirmed${verdict.late ? ', late' : ''}` : 'Not confirmed. Launch it again'}
-        </Status>
-      )}
-      {verdict && !verdict.accepted && (
-        <>
-          <Status kind="failure" dark>
-            Rejected
-          </Status>
-          <p className="mt-1 text-[15px] leading-[21px]">{verdict.reason}</p>
-        </>
-      )}
-    </div>
-  );
-}
-
-/** Hints and calculator share one space, so both fit on a small laptop. */
-function Tools({ mission }: { mission: OrbitMission | null }) {
-  const [tab, setTab] = useState<'hints' | 'calculator'>(mission ? 'hints' : 'calculator');
-  const tabStyle = 'h-8 border-b-2 border-transparent text-[16px] font-medium text-ink-2-panel hover:text-ink aria-pressed:border-orange aria-pressed:text-ink';
-  return (
-    <section aria-label="Help" className="mt-1 border-t border-rule pt-1.5 short:pt-0">
-      <div className="mb-2 short:mb-1 flex gap-5">
-        {mission && (
-          <button type="button" className={tabStyle} aria-pressed={tab === 'hints'} onClick={() => setTab('hints')}>
-            Hints
-          </button>
-        )}
-        <button type="button" className={tabStyle} aria-pressed={tab === 'calculator'} onClick={() => setTab('calculator')}>
-          Calculator
-        </button>
-      </div>
-      {mission && (
-        <div hidden={tab !== 'hints'}>
-          <Hints mission={mission} />
-        </div>
-      )}
-      <div hidden={tab !== 'calculator'}>
-        <Calculator />
-      </div>
-    </section>
-  );
-}
-
-function Hints({ mission }: { mission: OrbitMission }) {
-  const opened = useProgress().hints[mission.id] ?? 0;
-  const [shown, setShown] = useState(0);
-  return (
-    <>
-      <div className="flex gap-1.5">
-        {[1, 2, 3].map((n) => (
-          <button
-            key={n}
-            type="button"
-            aria-pressed={shown === n}
-            aria-label={`Hint ${n}`}
-            disabled={n > opened + 1}
-            onClick={() => {
-              if (n > opened) updateProgress((p) => ({ hints: { ...p.hints, [mission.id]: n } }));
-              setShown(shown === n ? 0 : n);
-            }}
-            className="num h-8 w-9 rounded-control border border-ink text-[14px] hover:bg-paper aria-pressed:bg-ink aria-pressed:text-paper disabled:border-rule disabled:text-ink-2-panel disabled:hover:bg-transparent"
-          >
-            {n}
-          </button>
-        ))}
-      </div>
-      <p className="mt-2 min-h-[63px] short:mt-1 text-[15px] leading-[21px]" aria-live="polite">
-        {shown > 0 ? MISSION_TEXT[mission.id].hints[shown - 1] : <span className="text-ink-2-panel">Stuck? Open them in order, one at a time.</span>}
-      </p>
-    </>
-  );
+  return <Miss title={title} kind={result.outcome === 'unsafe' ? 'warning' : 'failure'} lines={lines} />;
 }

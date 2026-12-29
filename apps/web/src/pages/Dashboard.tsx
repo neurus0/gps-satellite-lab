@@ -4,19 +4,18 @@ import { useEffect } from 'react';
 import { LinkButton } from '../components/Button';
 import { Announcement } from '../components/Messages';
 import { Status, type StatusKind } from '../components/Status';
-import { useProgress } from '../labs/orbits/progress';
+import { useProgress } from '../labs/progress';
 import { applyUpdate } from '../offline/offline';
 import { useStudent } from '../student/student';
 import { clock } from '../time';
 import { OrbitHeights } from '../viz/OrbitHeights';
 
-const ABOUT: Record<Lab['id'], { path: string; text: string }> = {
-  orbits: { path: '/lab/orbits', text: 'Release a satellite above Earth and choose the speed and angle that put it where it needs to be.' },
+const ABOUT: Record<Lab['id'], string> = {
+  orbits: 'Release a satellite above Earth and choose the speed and angle that put it where it needs to be.',
+  positioning: 'Find a hidden receiver from signal timing.',
+  timing: 'Work out why a receiver is wrong, and fix it.',
 };
-const LATER = [
-  { name: 'GNSS Positioning', text: 'Find a hidden receiver from signal timing.' },
-  { name: 'Precision Timing', text: 'Work out why a receiver is wrong, and fix it.' },
-];
+const pathOf = (lab: Lab) => `/lab/${lab.id}`;
 const WORKSHOP: Record<WorkshopStatus, string> = { waiting: 'Starting soon', running: 'In progress', ended: 'Finished' };
 
 export function Dashboard() {
@@ -27,7 +26,8 @@ export function Dashboard() {
     applyUpdate(); // the only safe moment to switch versions
   }, []);
 
-  const current = LABS.find((l) => labs[l.id] === 'open');
+  // Labs open in order, so the last open one is where the class is now.
+  const current = LABS.findLast((l) => labs[l.id] === 'open');
   const others = LABS.filter((l) => l !== current);
   const notice = announcements[0];
   return (
@@ -69,15 +69,6 @@ export function Dashboard() {
               <LabRow lab={lab} state={labs[lab.id]} />
             </li>
           ))}
-          {LATER.map((lab) => (
-            <li key={lab.name} className="border-t border-rule py-4 short:py-2.5">
-              <div className="flex items-center justify-between">
-                <h2 className="text-[20px]">{lab.name}</h2>
-                <Status kind="locked">Locked</Status>
-              </div>
-              <p className="mt-1 text-ink-2">{lab.text}</p>
-            </li>
-          ))}
         </ul>
       </div>
       <OrbitHeights className="col-span-7" />
@@ -93,9 +84,9 @@ const Fact = ({ label, value }: { label: string; value: string }) => (
 );
 
 function useLabStatus(lab: Lab, state: LabState): { kind: StatusKind; name: string } {
-  const { passed, attempts } = useProgress();
+  const { passed, attempts } = useProgress(lab.id);
   if (state === 'locked') return { kind: 'locked', name: 'Locked' };
-  if (lab.core.every((m) => passed[m as keyof typeof passed])) return { kind: 'success', name: 'Completed' };
+  if (lab.core.every((m) => passed[m])) return { kind: 'success', name: 'Completed' };
   if (state === 'closed') return { kind: 'locked', name: 'Closed' };
   return Object.keys(attempts).length ? { kind: 'active', name: 'In progress' } : { kind: 'ready', name: 'Ready' };
 }
@@ -108,8 +99,8 @@ function LabCard({ lab, state }: { lab: Lab; state: LabState }) {
         <h2 className="text-[24px]">{lab.name}</h2>
         <Status kind={status.kind}>{status.name}</Status>
       </div>
-      <p className="mb-5 mt-2 max-w-[46ch]">{ABOUT[lab.id].text}</p>
-      <LinkButton href={ABOUT[lab.id].path} variant="primary">
+      <p className="mb-5 mt-2 max-w-[46ch]">{ABOUT[lab.id]}</p>
+      <LinkButton href={pathOf(lab)} variant="primary">
         Open laboratory
       </LinkButton>
     </section>
@@ -124,10 +115,10 @@ function LabRow({ lab, state }: { lab: Lab; state: LabState }) {
         <h2 className="text-[20px]">{lab.name}</h2>
         <Status kind={status.kind}>{status.name}</Status>
       </div>
-      <p className="mt-1 text-ink-2">{state === 'closed' ? 'Submissions have ended. Free play is still open.' : ABOUT[lab.id].text}</p>
-      {state === 'closed' && (
-        <LinkButton href={ABOUT[lab.id].path} className="mt-3">
-          Free play
+      <p className="mt-1 text-ink-2">{state === 'closed' ? 'Submissions have ended.' : ABOUT[lab.id]}</p>
+      {state === 'open' && (
+        <LinkButton href={pathOf(lab)} className="mt-3">
+          Open {lab.name}
         </LinkButton>
       )}
     </>

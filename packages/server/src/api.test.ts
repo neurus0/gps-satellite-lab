@@ -1,5 +1,7 @@
 import { randomUUID } from 'node:crypto';
-import { orbitMission, solveOrbit, START_RELEASE, type OrbitMissionId } from '@lab/sim';
+import {
+  orbitMission, POSITION_MISSION_IDS, positionMission, solveOrbit, solvePositionMission, solveTimingMission, START_RELEASE, TIMING_MISSION_IDS, timingMission, type OrbitMissionId,
+} from '@lab/sim';
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { cell, checkPassword, hashPassword } from './core.ts';
 import { LOCAL, localApi } from './local.ts';
@@ -25,7 +27,7 @@ function browser(address = `10.0.0.${++ip}`) {
 }
 type Browser = ReturnType<typeof browser>;
 
-const person = (over = {}) => ({ name: 'Asha Rao', branch: 'Computer', year: 'First year', eventCode: LOCAL.eventCode, key: randomUUID(), ...over });
+const person = (over = {}) => ({ name: 'Asha Rao', branch: 'Computer Science', year: 'First Year', eventCode: LOCAL.eventCode, key: randomUUID(), ...over });
 const join = async (over = {}) => {
   const b = browser();
   const { body } = await b.post('/register', person({ name: `Student ${ip}`, ...over }));
@@ -177,6 +179,39 @@ describe('submissions', () => {
     const mine = attempt(one.me.seed, 1);
     await send(one.b, mine);
     expect((await send(two.b, mine))[0]!.accepted).toBe(false);
+  });
+});
+
+describe('labs 2 and 3', () => {
+  const item = (lab: string, mission: number, inputs: unknown) => ({ id: randomUUID(), lab, mission, inputs, hints: 0, ageS: 1 });
+  it('grades every mission, in any round, with this student’s own numbers', async () => {
+    const [{ b, me }, other] = [await join(), await join()];
+    for (const lab of ['positioning', 'timing']) await act({ action: 'lab', lab, state: 'open' });
+    for (const round of [0, 3]) {
+      const good = [
+        ...POSITION_MISSION_IDS.map((id) => item('positioning', id, solvePositionMission(positionMission(id, me.seed, round)))),
+        ...TIMING_MISSION_IDS.map((id) => item('timing', id, solveTimingMission(timingMission(id, me.seed, round)))),
+      ];
+      expect((await send(b, ...good)).map((r) => r.accepted && r.passed)).toEqual(good.map(() => true));
+      const copied = await send(other.b, ...good.map((g) => ({ ...g, id: randomUUID() })));
+      expect(copied.filter((r) => r.accepted && r.passed).length).toBeLessThan(3);
+    }
+    const o = await overview();
+    expect(o.labs.map((l) => l.completed)).toEqual([0, 1, 1]);
+  });
+  it('refuses answers the controls cannot make', async () => {
+    const { b, me } = await join();
+    for (const lab of ['positioning', 'timing']) await act({ action: 'lab', lab, state: 'open' });
+    const p = solvePositionMission(positionMission(1, me.seed));
+    const bad = [
+      ...[{ ...p, round: -1 }, { ...p, round: 1.5 }, { ...p, round: undefined }, { ...p, xKm: 50.123 }, { ...p, yKm: '5' }, {}, null].map((v) => item('positioning', 1, v)),
+      item('positioning', 4, p),
+      item('timing', 1, { round: 0, satellite: 9, errorNs: 100 }),
+      item('timing', 2, { round: 0, chosen: [1, 1, 2, 3] }),
+      item('timing', 3, { round: 0, satellite: 1, cause: 'magic' }),
+      item('timing', 4, { round: 0 }),
+    ];
+    expect((await send(b, ...bad)).map((r) => r.accepted)).toEqual(bad.map(() => false));
   });
 });
 

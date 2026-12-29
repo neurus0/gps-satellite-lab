@@ -4,7 +4,7 @@
 
 Browser-based lab for a one-day Satellite and GPS workshop at Pillai College of Engineering. One instructor runs it. FY/SY B.Tech students use their own laptops on mobile hotspots. Load target: 200 students.
 
-**Status: Phases 1 and 2 built. Phase 3 built and tested on the laptop, but not deployed: it waits for the Supabase account.** Build one phase at a time, and only when the user asks for it.
+**Status: Phases 1–3 built and live. Labs 2 and 3 built. Next: demo D12 and the rest of Phase 4, then Phase 5.** Every push to `main` updates the live site. Build one phase at a time, and only when the user asks for it.
 
 ## Commands (run from the project root)
 
@@ -59,6 +59,7 @@ On the laptop, `dev` and `preview` answer `/api` from a temporary in-memory data
 
 **Labs**
 - Never show students an answer or anything that gives it away before they pass. Each lab doc says what to hide.
+- Free play is for the instructor only, in `/demos`. Students get missions.
 - Check every generated mission is solvable before using it.
 - The server recomputes results with the same `packages/sim` code. Never trust a pass sent by the browser.
 

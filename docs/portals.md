@@ -4,7 +4,7 @@
 
 ### Registration (under 30 seconds)
 
-- Fields: full name, branch, year, event code. A QR link may fill in the event code.
+- Fields: full name, branch, year, event code. A QR link may fill in the event code. Year options: First Year, Second Year, Third Year, Final Year, Other.
 - The next screen shows the Engineer ID (such as `ENG-042`) and the rejoin code, and asks the student to photograph or write down the code.
 - If the same name, branch and year already exist, ask "Have you already registered?" and offer to rejoin. Still allow a new registration, since two students can share a name.
 - No internet at the venue: take attendance on paper.
@@ -23,14 +23,13 @@ One main action: the current lab. Other labs appear as a short list with their s
 | Ready | Open, not started |
 | In progress | At least one mission started |
 | Completed | All core missions passed |
-| Closed | Submissions ended. Free play stays available |
+| Closed | Submissions ended. A flight in progress may finish, then the lab closes |
 
 Each submission also shows Provisional, Confirmed or Rejected.
 
 ### Inside a lab
 
-- **Missions** tab: graded, with some information hidden.
-- **Free play** tab: everything visible, nothing graded.
+- Students get missions only: graded, with some information hidden. **Never offer students free play.** They would use it instead of working things out.
 - Three hints per mission, opened one at a time. Hints carry no penalty, but usage is recorded.
 - **Need help** button: raises a flag for the instructor. The student can cancel it.
 - Stretch goals never block completion.
@@ -54,6 +53,12 @@ Choose **Test** for practice and **Live** on the day. Each has its own event cod
 - Announcements, with ready-made messages for unlocks, breaks and closing.
 - Attention on and off, with the time remaining.
 - Registration open and closed. **Closing registration never blocks rejoining.**
+
+### Instructor's own labs
+
+- **Labs and demonstrations** (`/demos`) lists the instructor's copy of every student lab, then the demos. Each lab in Mission Control also has **Open my copy**.
+- The copy is the students' lab plus **Free play** (everything visible, nothing graded), which opens first. All hints are open. Missions use their own numbers, not a student's.
+- It sends and saves nothing, works while the lab is locked for students, and enlarges itself for the projector.
 
 ### Participants
 

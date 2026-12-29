@@ -25,6 +25,20 @@ for (const id of ['D01', 'D02', 'D03', 'D04', 'D06']) {
   });
 }
 
+for (const lab of ['orbits', 'positioning', 'timing']) test(`the instructor copy of ${lab} fits every screen`, async ({ page }) => {
+  for (const [width, height] of [[1280, 720], [1366, 768], [1536, 864], [1920, 1080]] as const) {
+    await page.setViewportSize({ width, height });
+    await page.goto(`/demos/${lab}`);
+    await expect(page.getByRole('region', { name: 'Free play' })).toBeVisible();
+    const over = await page.evaluate(() => ({
+      page: document.documentElement.scrollHeight - innerHeight,
+      wide: document.documentElement.scrollWidth - innerWidth,
+      parts: [...document.querySelectorAll('.overflow-y-auto')].map((e) => e.scrollHeight - e.clientHeight).filter((v) => v > 1),
+    }));
+    expect(over, String(width)).toEqual({ page: 0, wide: 0, parts: [] });
+  }
+});
+
 test('keyboard controls work, and changing mode keeps the settings', async ({ page }) => {
   await page.goto('/demos/D02');
   await page.getByRole('textbox', { name: 'Eccentricity' }).fill('0.3');

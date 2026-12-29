@@ -6,6 +6,7 @@ import { extname, join } from 'node:path';
 import type { Page } from '@playwright/test';
 import type { AdminAction, Joined, Overview } from '../../../packages/server/src/types.ts';
 import HEADERS from '../../../scripts/headers.json' with { type: 'json' };
+import type { LabId } from '../../../packages/sim/src/index.ts';
 import { LOCAL, localApi } from '../../../packages/server/src/local.ts';
 
 export { LOCAL };
@@ -42,7 +43,7 @@ export async function instructor(url: string) {
   };
 }
 
-export const details = (over = {}) => ({ name: `Student ${randomUUID().slice(0, 6)}`, branch: 'Computer', year: 'First year', eventCode: LOCAL.eventCode, key: randomUUID(), ...over });
+export const details = (over = {}) => ({ name: `Student ${randomUUID().slice(0, 6)}`, branch: 'Computer Science', year: 'First Year', eventCode: LOCAL.eventCode, key: randomUUID(), ...over });
 
 /** Register without the form. The page finds out from its cookie. */
 export async function signUp(page: Page, url = 'http://localhost:4173'): Promise<Joined> {
@@ -50,9 +51,9 @@ export async function signUp(page: Page, url = 'http://localhost:4173'): Promise
   return (await reply.json()) as Joined;
 }
 
-/** Register, with Lab 1 open. */
-export async function enter(page: Page, url = 'http://localhost:4173'): Promise<Joined> {
-  await (await instructor(url)).act({ action: 'lab', lab: 'orbits', state: 'open' });
+/** Register, with one lab open. */
+export async function enter(page: Page, url = 'http://localhost:4173', lab: LabId = 'orbits'): Promise<Joined> {
+  await (await instructor(url)).act({ action: 'lab', lab, state: 'open' });
   return signUp(page, url);
 }
 

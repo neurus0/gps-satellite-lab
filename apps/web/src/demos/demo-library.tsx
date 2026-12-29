@@ -1,7 +1,9 @@
-import { useEffect, type ComponentType } from 'react';
+import { LABS } from '@lab/sim';
+import { useEffect, type ComponentType, type ReactNode } from 'react';
 import { AdminGate } from '../admin/admin-gate';
 import { LinkButton } from '../components/Button';
 import { Link } from '../router';
+import { InstructorLab } from './instructor-lab';
 import { KeplerFirst, KeplerSecond, KeplerThird } from './kepler';
 import NewtonsCannon from './NewtonsCannon';
 import OrbitComparison from './OrbitComparison';
@@ -25,35 +27,52 @@ const DEMOS: (DemoInfo & { view: ComponentType<DemoProps> })[] = [
 
 export default function DemoLibrary({ id }: { id?: string }) {
   const demo = DEMOS.find((d) => d.id === id);
+  const lab = LABS.find((l) => l.id === id);
   return (
-    <AdminGate title="Demonstrations" worksOffline>
-      {demo ? <demo.view key={demo.id} demo={demo} /> : <DemoList />}
+    <AdminGate title="Labs and demonstrations" worksOffline>
+      {lab ? <InstructorLab key={lab.id} lab={lab.id} /> : demo ? <demo.view key={demo.id} demo={demo} /> : <DemoList />}
     </AdminGate>
   );
 }
 
 function DemoList() {
   useEffect(() => {
-    document.title = 'Demonstrations';
+    document.title = 'Labs and demonstrations';
   }, []);
   return (
     <main className="mx-auto max-w-[1100px] px-6 py-10">
       <div className="flex items-end justify-between">
-        <h1 className="text-[40px]">Demonstrations</h1>
+        <h1 className="text-[40px]">Labs and demonstrations</h1>
         <LinkButton href="/admin">Mission Control</LinkButton>
       </div>
-      <ul className="mt-8 border-t-2 border-ink">
-        {DEMOS.map((d) => (
-          <li key={d.id} className="border-b border-rule">
-            <Link href={`/demos/${d.id}`} className="grid grid-cols-[72px_1fr] items-baseline gap-y-1 px-2 py-4 hover:bg-paper-2">
-              <span className="num text-[18px] text-ink-2">{d.id}</span>
-              <span className="font-heading text-[24px] font-medium tracking-tight">{d.name}</span>
-              <span className="col-start-2 text-[18px]">{d.shows}</span>
-            </Link>
-          </li>
+      <List title="Student labs, with free play">
+        {LABS.map((l, i) => (
+          <Row key={l.id} id={l.id} code={`Lab ${i + 1}`} name={l.name} shows="The same lab the students use, plus free play and every hint. Nothing is recorded." />
         ))}
-      </ul>
+      </List>
+      <List title="Demonstrations">
+        {DEMOS.map((d) => (
+          <Row key={d.id} id={d.id} code={d.id} name={d.name} shows={d.shows} />
+        ))}
+      </List>
       <p className="mt-6 text-ink-2">In a demonstration: Space plays or pauses, R resets, M switches between Visual and Engineering, F fills the screen.</p>
     </main>
   );
 }
+
+const List = ({ title, children }: { title: string; children: ReactNode }) => (
+  <section className="mt-8">
+    <h2 className="mb-2 text-[20px]">{title}</h2>
+    <ul className="border-t-2 border-ink">{children}</ul>
+  </section>
+);
+
+const Row = ({ id, code, name, shows }: { id: string; code: string; name: string; shows: string }) => (
+  <li className="border-b border-rule">
+    <Link href={`/demos/${id}`} className="grid grid-cols-[72px_1fr] items-baseline gap-y-1 px-2 py-4 hover:bg-paper-2">
+      <span className="num text-[18px] text-ink-2">{code}</span>
+      <span className="font-heading text-[24px] font-medium tracking-tight">{name}</span>
+      <span className="col-start-2 text-[18px]">{shows}</span>
+    </Link>
+  </li>
+);

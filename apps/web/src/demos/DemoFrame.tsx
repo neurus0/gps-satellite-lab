@@ -126,8 +126,8 @@ export function DemoFrame({ demo, player, mode, setMode, toggles, onReset, plot,
 }
 
 /** Designed at 1280 × 720 and enlarged to fill bigger screens, so text is as readable on any projector. */
-function useScreenZoom(): number {
-  const read = () => Math.max(1, Math.round(Math.min(window.innerWidth / 1280, window.innerHeight / 700) * 100) / 100);
+export function useScreenZoom(height = 700): number {
+  const read = () => Math.max(1, Math.floor(Math.min(window.innerWidth / 1280, window.innerHeight / height) * 100) / 100);
   const [zoom, setZoom] = useState(read);
   useEffect(() => {
     const update = () => setZoom(read());
@@ -137,7 +137,7 @@ function useScreenZoom(): number {
   return zoom;
 }
 
-function toggleFullScreen() {
+export function toggleFullScreen() {
   if (document.fullscreenElement) void document.exitFullscreen();
   else void document.documentElement.requestFullscreen?.().catch(() => {});
 }

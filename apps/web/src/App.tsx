@@ -1,8 +1,8 @@
-import type { LabId } from '@lab/sim';
+import { labOf, type LabId } from '@lab/sim';
 import { lazy, Suspense, useState, type ReactNode } from 'react';
 import { LinkButton } from './components/Button';
 import { Status } from './components/Status';
-import { OrbitLab } from './labs/orbits/OrbitLab';
+import { StudentLab } from './labs';
 import { useOffline, useOnline } from './offline/offline';
 import { Dashboard } from './pages/Dashboard';
 import { Link, usePath } from './router';
@@ -30,6 +30,7 @@ export function App() {
         <AdminPortal />
       </Suspense>
     );
+  const lab = path.startsWith('/lab/') ? labOf(path.slice(5)) : undefined;
   return (
     <>
       <Header inLab={path.startsWith('/lab/')} />
@@ -38,10 +39,10 @@ export function App() {
           <Dashboard />
         </Registered>
       )}
-      {path === '/lab/orbits' && (
+      {lab && (
         <Registered inLab>
-          <Opened lab="orbits">
-            <OrbitLab />
+          <Opened lab={lab.id}>
+            <StudentLab key={lab.id} lab={lab.id} />
           </Opened>
         </Registered>
       )}
@@ -50,7 +51,7 @@ export function App() {
           <Components />
         </Suspense>
       )}
-      {!['/', '/lab/orbits', ...(Components ? ['/components'] : [])].includes(path) && <NotFound />}
+      {!lab && !['/', ...(Components ? ['/components'] : [])].includes(path) && <NotFound />}
     </>
   );
 }

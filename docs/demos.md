@@ -7,6 +7,8 @@ Admin only online. All work offline. Each opens full screen in Projection view.
 
 **Built:** D01, D02, D03, D04, D06, at `/demos`. Space plays or pauses, R resets, M changes mode, F fills the screen.
 
+The same page lists the instructor's copy of each student lab, with free play. See `portals.md`.
+
 The shared frame is `apps/web/src/demos/DemoFrame.tsx`. It is designed at 1280 × 720 and enlarges itself on bigger screens, so text is equally readable on any projector. Add new demos to the list in `demo-library.tsx`. For each demo's full control list, search `docs/master-spec.json` for its ID.
 
 | ID | Demo | Engine | Tier | One thing to show |

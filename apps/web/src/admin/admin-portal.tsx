@@ -18,7 +18,7 @@ const LAB_STATUS: Record<LabState, { kind: StatusKind; name: string }> = {
 };
 const WORKSHOP: Record<WorkshopStatus, string> = { waiting: 'Not started', running: 'Running', ended: 'Ended' };
 const FILES: Record<ExportKind, string> = { attendance: 'Attendance', completion: 'Lab completion', submissions: 'All submissions', summary: 'Summary' };
-const READY_MADE = ['Lab 1 is open. Choose Open laboratory on your console.', 'Five minutes left in this lab.', 'Break time. Be back in 10 minutes.', 'Eyes on the front screen, please.'];
+const READY_MADE = [...LABS.map((_, i) => `Lab ${i + 1} is open. Choose Open laboratory on your console.`), 'Five minutes left in this lab.', 'Break time. Be back in 10 minutes.', 'Eyes on the front screen, please.'];
 
 const REMEMBER = 'admin-workshop';
 const remembered = (): WorkshopId => {
@@ -110,7 +110,7 @@ function MissionControl() {
           <Button disabled={!data} onClick={() => setProjecting(true)}>
             Projection view
           </Button>
-          <LinkButton href="/demos">Demonstrations</LinkButton>
+          <LinkButton href="/demos">Labs and demonstrations</LinkButton>
           <Button onClick={signOut}>Sign out</Button>
         </div>
       </header>
@@ -162,10 +162,12 @@ function Labs({ data, act }: Part) {
   return (
     <Section title="Laboratories">
       <ul className="space-y-4">
-        {data.labs.map((lab) => (
-          <li key={lab.id}>
+        {data.labs.map((lab, i) => (
+          <li key={lab.id} aria-label={lab.name}>
             <div className="flex items-center justify-between">
-              <h3 className="text-[18px]">{lab.name}</h3>
+              <h3 className="text-[18px]">
+                Lab {i + 1}. {lab.name}
+              </h3>
               <Status kind={LAB_STATUS[lab.state].kind}>{LAB_STATUS[lab.state].name}</Status>
             </div>
             <p className="mb-2.5 mt-1 text-ink-2">
@@ -187,6 +189,7 @@ function Labs({ data, act }: Part) {
                   Lock
                 </Button>
               )}
+              <LinkButton href={`/demos/${lab.id}`}>Open my copy</LinkButton>
             </div>
           </li>
         ))}
@@ -355,7 +358,7 @@ function Engineers({ data }: { data: Overview }) {
           <table className="w-full text-left text-[15px]">
             <thead className="sticky top-0 bg-paper">
               <tr className="border-b border-ink">
-                {['ID', 'Name', 'Branch', 'Year', 'Seen', ...LABS.map((l) => l.name), 'Rejoin code'].map((h) => (
+                {['ID', 'Name', 'Branch', 'Year', 'Seen', ...LABS.map((_, i) => `Lab ${i + 1}`), 'Rejoin code'].map((h) => (
                   <th key={h} scope="col" className="label px-2 py-2">
                     {h}
                   </th>
@@ -374,7 +377,7 @@ function Engineers({ data }: { data: Overview }) {
                     const done = p.labs[lab.id];
                     return (
                       <td key={lab.id} className="px-2 py-1.5">
-                        {done ? `${lab.core.filter((m) => done.passed.includes(m)).length} of ${lab.core.length} passed, ${done.attempts} ${done.attempts === 1 ? 'try' : 'tries'}` : 'Not started'}
+                        {done ? `${lab.core.filter((m) => done.passed.includes(m)).length} of ${lab.core.length}, ${done.attempts} ${done.attempts === 1 ? 'try' : 'tries'}` : 'None'}
                       </td>
                     );
                   })}
@@ -396,7 +399,7 @@ function Engineers({ data }: { data: Overview }) {
 /** Safe to project: no names, no rejoin codes, no controls. */
 function Projection({ data, onClose }: { data: Overview; onClose: () => void }) {
   const { workshop, labs, announcements, participants } = data;
-  const open = labs.find((l) => l.state === 'open');
+  const open = labs.findLast((l) => l.state === 'open');
   const notice = announcements[0];
   return (
     <main className="flex min-h-dvh flex-col px-14 py-10">

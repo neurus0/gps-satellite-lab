@@ -17,3 +17,11 @@ export function randomFrom(seed: string): () => number {
 export function pickStep(random: () => number, min: number, max: number, step: number): number {
   return min + Math.floor(random() * (Math.round((max - min) / step) + 1)) * step;
 }
+
+/** Bell-curve noise with the given spread. Values beyond the limit are drawn again. */
+export function noise(random: () => number, sigma: number, limit: number): number {
+  for (;;) {
+    const v = sigma * Math.sqrt(-2 * Math.log(1 - random())) * Math.cos(2 * Math.PI * random());
+    if (Math.abs(v) <= limit) return v;
+  }
+}

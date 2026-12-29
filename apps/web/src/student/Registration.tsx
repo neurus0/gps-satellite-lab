@@ -6,9 +6,9 @@ import { Problem, SelectField, TextField } from '../components/Field';
 import { OrbitHeights } from '../viz/OrbitHeights';
 import { register, rejoin, useStudent, confirmCodeSaved, type Details } from './student';
 
-/** Shown in the registration form. Edit to match the college. */
-const BRANCHES = ['Computer', 'Information Technology', 'Electronics and Computer Science', 'Electronics and Telecommunication', 'Mechanical', 'Automobile', 'Civil', 'Other'];
-const YEARS = ['First year', 'Second year', 'Other'];
+/** Shown in the registration form. Confirmed by the instructor. */
+const BRANCHES = ['Computer Science', 'Information Technology', 'Electronics and Computer Science', 'Electronics and Telecommunication', 'Mechanical', 'Automobile'];
+const YEARS = ['First Year', 'Second Year', 'Third Year', 'Final Year', 'Other'];
 
 export function Registration() {
   const { link, rejoinCode } = useStudent();

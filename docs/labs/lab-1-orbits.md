@@ -34,7 +34,7 @@ Predicted path, perigee, apogee, eccentricity, period and classification. Otherw
 
 Also avoid quieter leaks: a mission's tick appears only after the flight ends, and the calculator's example must not be one of the hint formulas.
 
-After launch, animate the flight and then show every value. Free play shows everything live.
+After launch, animate the flight and then show every value. Free play shows everything live, and only the instructor has it.
 
 ## Outcomes
 

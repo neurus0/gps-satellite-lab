@@ -2,6 +2,8 @@
 
 **Task:** find a hidden receiver from distance and signal-time measurements. Slot: 35 minutes. Core missions: 1–3.
 
+**Built 30 December.** Physics: `packages/sim/src/gnss/positioning.ts`. Screen: `apps/web/src/labs/positioning`.
+
 ## Model
 
 A flat 100 × 100 km map with fixed radio beacons at known positions. Signals travel at 299,792,458 m/s. All clocks are perfect.
@@ -16,7 +18,8 @@ Grid, beacon table, distance circles the student sets by typing a radius, a calc
 
 - **Don't show the distance from the guess to the true position**, or "warmer/colder" feedback. Three guesses with error distances are enough to locate the answer.
 - After a failed attempt, show each beacon's **residual** only: measured distance minus distance from the student's marker.
-- Show the true position after a pass, or when the student chooses **Reveal and replay**. Replay always uses new numbers.
+- Show the true position after a pass, or when the student chooses **Reveal and replay**. Replay always uses new numbers. Reveal is offered only after a failed attempt.
+- After a failed Mission 4, don't say whether the beacon or the position was wrong.
 
 ## Missions
 
@@ -33,7 +36,8 @@ Grid, beacon table, distance circles the student sets by typing a radius, a calc
 
 - Beacons: whole-km coordinates from 5 to 95, at least 25 km apart.
 - Receiver: 20.0–80.0 km on each axis, at least 15 km from every beacon.
-- Geometry: HDOP below 1.6 for every group of 3 beacons (Missions 1–3) or 4 beacons (Mission 4). This also rules out beacons in a line.
+- Geometry: HDOP below 1.6 for every group of 3 beacons (Missions 1–3) or 4 beacons (Mission 4).
+- Every such group must include three beacons that form a triangle at least 20 km high. **A low HDOP does not rule out beacons in a line.** Nearly aligned beacons give a second, mirror-image position that fits almost as well.
 - Mission 4: accept only if leaving out the bad beacon gives the best fit by a factor of 3 or more in residual size. In 600 cases, 98.5% met this.
 - Find the least-squares estimate from a grid search followed by a damped solver. A plain Gauss–Newton solver can fail or settle on the wrong point.
 

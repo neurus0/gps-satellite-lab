@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { orbitMission, solveOrbit, type OrbitMissionId } from '../../../packages/sim/src/index.ts';
-import { enter } from './host';
-import { launch, NAMES, picker, set, skip, type } from './labActions';
+import { enter, signInAsInstructor } from './host';
+import { launch, NAMES, picker, set, skip, solve, type } from './labActions';
 
 let SEED: string;
 const start = async (page: Page) => {
@@ -61,9 +61,22 @@ test('failures say what happened and what was needed', async ({ page }) => {
   await expect(page.getByText(/Apogee \d+ km. Needs between \d+ and \d+ km/)).toBeVisible();
 });
 
-test('free play shows every value live and grades nothing', async ({ page }) => {
+test('students are never offered free play', async ({ page }) => {
   await start(page);
-  await page.getByRole('button', { name: 'Free play' }).click();
+  await expect(picker(page)).toBeVisible();
+  await expect(page.getByText(/free play/i)).toHaveCount(0);
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'Engineer Console' })).toBeVisible();
+  await expect(page.getByText(/free play/i)).toHaveCount(0);
+});
+
+test('the instructor has free play and every mission, and nothing is sent or saved', async ({ page }) => {
+  await signInAsInstructor(page);
+  const sent: string[] = [];
+  page.on('request', (r) => r.method() === 'POST' && sent.push(r.url()));
+  await page.goto('/admin');
+  await page.getByRole('listitem', { name: 'Orbital Mechanics' }).getByRole('link', { name: 'Open my copy' }).click();
+  await expect(page.getByRole('region', { name: 'Free play' })).toBeVisible();
   await set(page, { altitudeKm: 400, speedKmS: 8.59, angleDeg: 0 });
   await expect(page.getByText('Elliptical orbit')).toBeVisible();
   await expect(page.locator('dd', { hasText: '4997' })).toBeVisible();
@@ -71,7 +84,18 @@ test('free play shows every value live and grades nothing', async ({ page }) => 
   await launch(page);
   await skip(page);
   await expect(page.getByText('MISSION COMPLETE')).toHaveCount(0);
-  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('lab-1')!).attempts)).toEqual({});
+
+  await page.getByRole('button', { name: 'Missions', exact: true }).click();
+  await page.getByRole('button', { name: 'Hint 3' }).click(); // no need to open 1 and 2 first
+  for (const id of [1, 2, 3, 4, 5] as OrbitMissionId[]) {
+    await solve(page, id, 'instructor');
+    await launch(page);
+    await skip(page);
+    await expect(page.getByText('MISSION COMPLETE')).toBeVisible();
+    await expect(page.getByText('Provisional')).toHaveCount(0);
+  }
+  expect(sent).toEqual([]);
+  expect(await page.evaluate(() => [JSON.parse(localStorage.getItem('lab-1') ?? '{}').attempts ?? {}, Object.keys(localStorage).filter((k) => k.startsWith('out:'))])).toEqual([{}, []]);
 });
 
 test('reduced motion goes straight to the result', async ({ browser }) => {

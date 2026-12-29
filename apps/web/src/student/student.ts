@@ -1,8 +1,8 @@
 import { useSyncExternalStore } from 'react';
 import type { FullState, Joined, SameState, SubmissionInput, Verdict } from '@lab/server/types';
-import type { OrbitMissionId, Release } from '@lab/sim';
+import { LABS, type LabId } from '@lab/sim';
 import { api, Refused } from '../api';
-import { adoptOrbits, recordAttempt, recordVerdict } from '../labs/orbits/progress';
+import { STORES, withAttempt } from '../labs/progress';
 
 /**
  * Who this student is, and what Mission Control last said. Saved on the laptop, so a student who
@@ -73,7 +73,12 @@ function forget(id: string) {
 
 /* ---- The store */
 
-const load = (): Saved => ({ state: null, rejoinCode: null, codeSaved: false, ...readJson<Saved>(KEY) });
+/** A lab that this copy of the state has never heard of is locked. Saved states can be older than the app. */
+const complete = <T extends FullState>(state: T): T => ({ ...state, labs: { ...Object.fromEntries(LABS.map((l) => [l.id, 'locked'])), ...state.labs } });
+const load = (): Saved => {
+  const saved: Saved = { state: null, rejoinCode: null, codeSaved: false, ...readJson<Saved>(KEY) };
+  return { ...saved, state: saved.state && complete(saved.state) };
+};
 const first = load();
 let current: Student = { ...first, link: 'checking', waiting: outbox(first.state?.me.seed).length };
 const listeners = new Set<() => void>();
@@ -104,9 +109,11 @@ window.addEventListener('storage', (e) => {
   listeners.forEach((l) => l());
 });
 
+const adoptLabs = (state: FullState) => LABS.forEach((l) => STORES[l.id].adopt(state.me.seed, state.progress[l.id]));
+
 function adopt(state: FullState) {
-  adoptOrbits(state.me.seed, state.progress.orbits);
-  set({ state, link: 'online' });
+  adoptLabs(state);
+  set({ state: complete(state), link: 'online' });
 }
 
 /* ---- Talking to Mission Control */
@@ -162,7 +169,7 @@ async function flush() {
       for (const verdict of results) {
         const sent = batch.find((w) => w.item.id === verdict.id);
         if (!sent) continue;
-        recordVerdict(sent.item.mission as OrbitMissionId, verdict);
+        STORES[sent.item.lab].verdict(sent.item.mission, verdict);
         forget(verdict.id);
         settled++;
       }
@@ -178,10 +185,10 @@ async function flush() {
 }
 
 /** Save an attempt at once, then send it whenever the network allows. */
-export function sendAttempt(mission: OrbitMissionId, release: Release, hints: number, passed: boolean) {
+export function sendAttempt(lab: LabId, mission: number, inputs: unknown, hints: number, passed: boolean) {
   const id = crypto.randomUUID();
-  recordAttempt(mission, id, release, passed);
-  const entry: Waiting = { item: { id, lab: 'orbits', mission, inputs: release, hints }, seed: current.state?.me.seed ?? '', madeAt: Date.now() };
+  STORES[lab].update((p) => withAttempt(p, lab, mission, id, inputs, passed));
+  const entry: Waiting = { item: { id, lab, mission, inputs, hints }, seed: current.state?.me.seed ?? '', madeAt: Date.now() };
   if (!write(OUT + id, entry)) unsaved.set(id, entry);
   set({});
   void flush();
@@ -213,8 +220,8 @@ function joined(reply: Joined, codeSaved: boolean) {
   } catch {
     // Storage is blocked.
   }
-  adoptOrbits(state.me.seed, state.progress.orbits);
-  set({ state, rejoinCode, codeSaved, link: 'online' });
+  adoptLabs(state);
+  set({ state: complete(state), rejoinCode, codeSaved, link: 'online' });
   failures = 0;
   schedule();
   void flush();

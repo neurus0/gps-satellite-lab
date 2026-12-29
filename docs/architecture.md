@@ -88,6 +88,7 @@ Every route is served by one function (`createApi`), which also runs on the lapt
 - The server rejects work for labs that were never unlocked. Work done offline and synced after a lab closes is accepted if the workshop is still open, and is marked late.
 - Resending a submission with the same ID must not create a second one.
 - The browser sends how many seconds ago an attempt was made, not the time, because laptop clocks can be wrong.
+- Give every new lab an instructor copy in `apps/web/src/demos/demo-library.tsx`, with free play. Students get missions only.
 - To add a lab to the server, add it to `LABS` and `gradeSubmission` in `packages/sim/src/labs.ts`. Only labs in that list can be opened.
 
 **Accepted limitation:** lab code and seeds are in the browser, so a skilled student could work out answers. This is a workshop, not an exam.
@@ -128,7 +129,7 @@ Pause drawing when a simulation is idle or hidden.
 3. In Vercel, import the GitHub repository and set the three values listed in `.env.example`.
 4. Deploy. Check that `/api/admin/session` answers 401, sign in, then rehearse in the Test workshop.
 
-Not yet proven, because they need the real accounts: the connection to Supabase, its certificate, and Vercel's routing to the function.
+Proven on 30 December: the Supabase connection, its certificate and routing to the function. Not yet proven: many students at once.
 
 ## Hosting checks before the event
 

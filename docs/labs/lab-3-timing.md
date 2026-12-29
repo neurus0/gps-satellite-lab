@@ -2,6 +2,8 @@
 
 **Task:** find out why a navigation receiver is wrong, and fix it. Slot: 30 minutes. Core: Explore A, then Missions 1 and 2.
 
+**Built 30 December.** Physics: `packages/sim/src/gnss/timing.ts`. Screen: `apps/web/src/labs/timing`.
+
 ## Model
 
 A 2D vertical slice: distance along the ground, and height. Satellites sit in directions given by elevation angle, 15° to 165° (90° is overhead). Each measurement is a pseudorange.
@@ -15,6 +17,8 @@ Solve by least squares. x and y are the position error and b is the clock bias, 
 **State on screen:** a 2D linear model, with satellites treated as very far away. Real GPS is 3D and needs at least 4 satellites.
 
 ## Explore (ungraded)
+
+Students have no free play, so each panel is a **warm-up**: A before Mission 1, B before Mission 2, C before Mission 3. They must answer one question from what they see before the mission opens. The instructor's Free play opens all three at any time.
 
 Each panel has at most three controls.
 
@@ -37,7 +41,7 @@ Students don't control the faults. They get the residual table, can switch satel
 | 3 | *Stretch:* **Clock or reflection?** | 6 satellites with one fault, and a chart of its residual over time | Names the satellite and the cause |
 
 - Show residuals, never the true position or position error, until the student passes.
-- A failed Mission 1 or 3 generates a **new** fault. Otherwise students can try all six satellites in turn.
+- A failed Mission 1 or 3 generates a **new** fault. Otherwise students can try all six satellites in turn. The finished fault is explained, since it can't be submitted again.
 - In Mission 2, don't show PDOP before submission.
 - In Mission 3, a clock fault is a steady offset. A reflected signal makes the range too long by an amount that changes over time, and affects a low satellite. State this as a simplification.
 
@@ -51,7 +55,8 @@ Students don't control the faults. They get the residual table, can switch satel
 - Faults: accept only if leaving out the faulty satellite gives the best fit by a factor of 3 or more in residual size. In 2,000 cases, 94% met this.
 - Mission 1: also accept only if the method above gives the timing error within 15%, leaving room for rounding.
 - Mission 2: typically 10% of possible choices pass.
-- **Mission 3 has not been simulated yet.** Tune it before building its screen.
+- Mission 3: 24 moments, 30 s apart, σ = 2 m. A clock fault is a steady ±30–60 m on any satellite. A reflection adds 10–100% of 30–60 m, varying over 1–2 cycles, on a satellite at 35° or lower. Half of the clock faults also go to a low satellite, so a low satellite proves nothing. With the faulty satellite left out, its residual must spread less than 5 m for a clock and more than 10 m for a reflection.
+- All three missions are solvable by the taught method for 1,000 seeds.
 
 ## Satellite count
 
