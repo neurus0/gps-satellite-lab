@@ -1,0 +1,93 @@
+@import 'tailwindcss';
+
+/* A 1366 × 768 laptop leaves about 625 px for the page. */
+@custom-variant short (@media (max-height: 690px));
+
+@font-face { font-family: 'Space Grotesk'; font-weight: 500; font-display: swap; src: url('/fonts/space-grotesk-500.woff2') format('woff2'); }
+@font-face { font-family: 'IBM Plex Sans'; font-weight: 400; font-display: swap; src: url('/fonts/plex-sans-400.woff2') format('woff2'); }
+@font-face { font-family: 'IBM Plex Sans'; font-weight: 500; font-display: swap; src: url('/fonts/plex-sans-500.woff2') format('woff2'); }
+@font-face { font-family: 'IBM Plex Mono'; font-weight: 400; font-display: swap; src: url('/fonts/plex-mono-400.woff2') format('woff2'); }
+@font-face { font-family: 'IBM Plex Mono'; font-weight: 500; font-display: swap; src: url('/fonts/plex-mono-500.woff2') format('woff2'); }
+
+/* Tokens from docs/design.md. The default Tailwind palette, radii and shadows are switched off. */
+@theme {
+  --color-*: initial;
+  --color-paper: #f4f1e8;
+  --color-paper-2: #e8e3d5;
+  --color-ink: #292c29;
+  --color-ink-2: #686b64;
+  --color-ink-2-panel: #62645e;
+  --color-orange: #c65d32;
+  --color-orange-button: #ac4e28;
+  --color-orange-pressed: #8f3f1f;
+  --color-orange-text: #9f4b28;
+  --color-orange-light: #da8b6b;
+  --color-burgundy: #8c3746;
+  --color-olive: #668052;
+  --color-olive-text: #556a44;
+  --color-olive-light: #89a674;
+  --color-amber: #c49a46;
+  --color-amber-text: #7a5f27;
+  --color-rust: #b5493d;
+  --color-rust-text: #a84439;
+  --color-rust-light: #d58b83;
+  --color-rule: #c8c4b8;
+  --color-graphite: #252824;
+  --color-graphite-line: #50554d;
+  --color-instrument-text: #e8e3d5;
+  --color-instrument-2: #a9a899;
+
+  --font-heading: 'Space Grotesk', 'IBM Plex Sans', system-ui, sans-serif;
+  --font-sans: 'IBM Plex Sans', system-ui, sans-serif;
+  /* Plex Mono has no μ, Δ or σ, so those fall through to Plex Sans. */
+  --font-mono: 'IBM Plex Mono', 'IBM Plex Sans', ui-monospace, monospace;
+
+  --radius-*: initial;
+  --radius-control: 2px;
+  --radius-panel: 4px;
+  --shadow-*: initial;
+}
+
+@layer base {
+  html { background: var(--color-paper); color: var(--color-ink); }
+  body { font-family: var(--font-sans); font-size: 16px; line-height: 1.55; font-synthesis: none; }
+  body { min-height: 100dvh; background: url('/grain.png'); }
+  h1, h2, h3 { font-family: var(--font-heading); font-weight: 500; letter-spacing: -0.02em; line-height: 1.15; }
+  button { cursor: pointer; }
+  button:disabled, [aria-disabled='true'] { cursor: not-allowed; }
+  [role=group] > :focus-visible { outline-offset: -4px; }
+  :focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; }
+  .on-graphite :focus-visible { outline-color: var(--color-paper); }
+}
+
+@layer components {
+  /* Uppercase instrument label */
+  .label { font-family: var(--font-mono); font-weight: 500; font-size: 12px; line-height: 16px; letter-spacing: 0.04em; text-transform: uppercase; }
+  .num { font-family: var(--font-mono); font-weight: 500; font-variant-numeric: tabular-nums; }
+}
+
+/* Range slider: rectangular thumb on a ruled track. --from and --to are fractions of travel. */
+.slider { --thumb: 12px; appearance: none; display: block; width: 100%; height: 24px; margin: 0; background: transparent; cursor: pointer; }
+.slider::-webkit-slider-runnable-track { height: 4px; background: var(--track); }
+.slider::-moz-range-track { height: 4px; background: var(--track); }
+.slider {
+  --a: calc(var(--thumb) / 2 + var(--from) * (100% - var(--thumb)));
+  --b: calc(var(--thumb) / 2 + var(--to) * (100% - var(--thumb)));
+  --track: linear-gradient(to right, var(--color-ink-2) var(--a), var(--color-orange) var(--a), var(--color-orange) var(--b), var(--color-ink-2) var(--b));
+}
+.slider::-webkit-slider-thumb { appearance: none; width: var(--thumb); height: 22px; margin-top: -9px; border: 0; border-radius: 2px; background: var(--color-ink); }
+.slider::-moz-range-thumb { width: var(--thumb); height: 22px; border: 0; border-radius: 2px; background: var(--color-ink); }
+.slider:hover::-webkit-slider-thumb { background: var(--color-orange-button); }
+.slider:hover::-moz-range-thumb { background: var(--color-orange-button); }
+.slider:disabled { cursor: not-allowed; opacity: 0.45; }
+
+/* Projection sizes: body 22 px, labels 18 px, readouts 34 px and up. */
+.projection { zoom: 1.4; }
+.projection .label { font-size: 13px; }
+
+@keyframes stamp { from { opacity: 0; transform: rotate(-3deg) scale(1.25); } to { opacity: 1; transform: rotate(-3deg) scale(1); } }
+.stamp { transform: rotate(-3deg); animation: stamp 200ms ease-out; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

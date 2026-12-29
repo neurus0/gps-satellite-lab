@@ -1,0 +1,166 @@
+{
+  "design_theme": {
+    "name": "Retro Orbital Atlas",
+    "concept": "A fusion of 1960s and 1970s aerospace engineering aesthetics with modernist scientific publications and astronomical atlases. The website should feel like an authentic space engineering laboratory reimagined through modern web design, rather than a conventional educational platform or futuristic science fiction dashboard.",
+    "visual_identity": [
+      "Retro aerospace engineering",
+      "Apollo-era mission control",
+      "Swiss modernist graphic design",
+      "Vintage scientific illustrations",
+      "Precision engineering instruments",
+      "Modern astronomical publications"
+    ],
+    "look_and_feel": {
+      "personality": [
+        "Intellectual",
+        "Scientific",
+        "Immersive",
+        "Sophisticated",
+        "Purposeful",
+        "Understated",
+        "Distinctive"
+      ],
+      "atmosphere": "Warm, tactile and technically sophisticated. The interface should evoke curiosity, exploration and the satisfaction of operating a real engineering instrument.",
+      "design_philosophy": "Prioritize clarity, scientific precision and visual character. Every visual element should serve a purpose. The design should feel intentionally crafted rather than generated from a generic website template."
+    },
+    "color_palette": {
+      "primary_background": "#F4F1E8",
+      "secondary_background": "#E8E3D5",
+      "primary_text": "#292C29",
+      "secondary_text": "#686B64",
+      "primary_accent": "#C65D32",
+      "secondary_accent": "#8C3746",
+      "success": "#668052",
+      "warning": "#C49A46",
+      "error": "#B5493D",
+      "borders": "#C8C4B8",
+      "dark_instrument_panel": "#252824",
+      "light_instrument_text": "#E8E3D5",
+      "usage": "Use warm ivory and natural paper tones as the dominant colours. Reserve burnt orange and burgundy for important controls, active states and visual emphasis. Use dark graphite panels selectively for scientific visualizations and instrument displays. Green should communicate successful outcomes rather than act as decoration."
+    },
+    "typography": {
+      "primary_font": "Space Grotesk",
+      "body_font": "IBM Plex Sans",
+      "technical_font": "IBM Plex Mono",
+      "heading_style": "Confident, structured and slightly condensed in appearance, with clear visual hierarchy.",
+      "body_style": "Highly readable, natural and spacious without excessive font weights.",
+      "technical_style": "Monospaced typography for numerical readings, coordinates, timers, units, equations, instrument labels and telemetry.",
+      "uppercase_usage": "Use uppercase lettering selectively for instrument labels, mission statuses and section identifiers.",
+      "font_weight_strategy": "Use typography, contrast and positioning to establish hierarchy rather than relying on excessive bold text."
+    },
+    "layout": {
+      "structure": "A modernist grid-based layout inspired by scientific journals, aerospace engineering manuals and astronomical atlases.",
+      "alignment": "Precise alignment with consistent margins, intentional asymmetry and clearly defined content regions.",
+      "spacing": "Generous but functional whitespace. Avoid unnecessarily large empty areas.",
+      "visual_hierarchy": "Scientific visualizations should receive the greatest amount of screen space, followed by controls, numerical observations and supporting explanations.",
+      "panels": "Use clearly separated instrument panels with thin borders, subtle background differences and minimal corner rounding.",
+      "navigation": "Compact, predictable and visually consistent. Navigation should never compete with the main scientific content.",
+      "density": "Maintain an appropriate engineering information density while keeping the interface approachable for beginners."
+    },
+    "textures_and_details": {
+      "background_texture": "Extremely subtle paper grain inspired by vintage scientific publications.",
+      "technical_patterns": [
+        "Fine coordinate grids",
+        "Orbital trajectory lines",
+        "Graph paper markings",
+        "Instrument scale markings",
+        "Precise technical illustrations",
+        "Subtle diagram annotations"
+      ],
+      "texture_intensity": "Low enough to preserve readability and avoid visual noise.",
+      "borders": "Thin, precise and slightly industrial.",
+      "shadows": "Minimal or absent. Establish separation primarily through borders, spacing and contrasting surfaces.",
+      "corner_radius": "Predominantly rectangular elements with subtle corner rounding of approximately 2 to 6 pixels."
+    },
+    "ui_components": {
+      "buttons": {
+        "style": "Solid rectangular buttons inspired by aerospace control panels and vintage industrial equipment.",
+        "primary": "Burnt orange background with warm ivory text.",
+        "secondary": "Ivory background with graphite outline and text.",
+        "hover": "Subtle colour darkening or inversion.",
+        "pressed": "A small visual depression resembling the response of a physical control.",
+        "disabled": "Muted neutral colours with clearly reduced emphasis."
+      },
+      "sliders": {
+        "style": "Precision instrument controls with clearly marked tracks, numerical values and measurement units.",
+        "thumb": "Compact, tactile and geometrically simple.",
+        "active_track": "Burnt orange or muted burgundy.",
+        "details": "Include scale markings where scientifically relevant."
+      },
+      "inputs": {
+        "style": "Clean rectangular fields with thin graphite borders, visible labels and clear focus states.",
+        "numeric_values": "Use monospaced typography for numerical inputs and measurements."
+      },
+      "cards": {
+        "style": "Structured instrument panels rather than floating decorative cards.",
+        "background": "Warm ivory, slightly darker paper tones or graphite depending on the content.",
+        "decoration": "Minimal, with functional dividers and meaningful labels."
+      },
+      "status_indicators": {
+        "style": "Compact indicators inspired by physical instrument lights and stamped technical documents.",
+        "states": [
+          "Ready",
+          "Active",
+          "Standby",
+          "Locked",
+          "Success",
+          "Warning",
+          "Failure"
+        ],
+        "appearance": "Use simple icons, concise text and colour together so status is not communicated through colour alone."
+      },
+      "icons": {
+        "style": "Simple technical line icons with consistent stroke widths.",
+        "appearance": "Geometric, restrained and functional.",
+        "avoid": "Cartoon illustrations, oversized decorative icons and excessive icon usage."
+      }
+    },
+    "scientific_visualization_style": {
+      "appearance": "Precise, readable and inspired by printed engineering diagrams and astronomical charts.",
+      "background": "Warm off-white for explanatory diagrams and graphite for immersive instrument views.",
+      "graphs": "Thin axis lines, readable scales, clear legends and restrained use of colour.",
+      "trajectories": "Fine solid or dashed lines using colours with clear scientific meaning.",
+      "annotations": "Compact technical labels positioned close to the relevant visual elements.",
+      "numerical_readouts": "Prominent monospaced values with clearly displayed units.",
+      "illustrations": "Realistic planetary imagery combined with clean technical overlays and diagrammatic elements."
+    },
+    "interaction_and_feedback": {
+      "interaction_philosophy": "Interactions should feel responsive, precise and satisfying, similar to operating physical engineering instruments.",
+      "hover_feedback": "Subtle changes in colour, border contrast or background.",
+      "control_feedback": "Immediate numerical and visual responses when parameters are adjusted.",
+      "success_feedback": "A restrained olive-green completion indicator accompanied by a brief stamped-style MISSION COMPLETE or SUCCESSFUL status.",
+      "failure_feedback": "Clear rust-red or amber indicators with concise explanations, without aggressive animations.",
+      "loading_feedback": "Minimal instrument-inspired progress bars or status messages.",
+      "notifications": "Compact transmission-style messages integrated naturally into the interface."
+    },
+    "animation_guidelines": {
+      "style": "Functional, restrained and mechanically inspired.",
+      "duration": "Approximately 150 to 250 milliseconds for ordinary interface transitions.",
+      "preferred_animations": [
+        "Subtle button press feedback",
+        "Smooth numerical value transitions",
+        "Responsive slider movement",
+        "Gentle status changes",
+        "Brief completion indicators",
+        "Natural scientific simulation motion"
+      ],
+      "principle": "Animations should communicate changes in state or physical behaviour, not exist solely for decoration.",
+      "accessibility": "Respect reduced-motion preferences."
+    },
+    "design_restrictions": [
+      "Avoid generic AI-generated website aesthetics.",
+      "Avoid dominant electric-blue or purple colour schemes.",
+      "Avoid glassmorphism and translucent floating panels.",
+      "Avoid excessive gradients, glowing borders and neon effects.",
+      "Avoid unnecessary background animations and parallax scrolling.",
+      "Avoid decorative loading screens and artificial visual complexity.",
+      "Avoid excessive rounded cards and pill-shaped buttons.",
+      "Avoid generic SaaS dashboard styling.",
+      "Avoid exaggerated futuristic HUD interfaces.",
+      "Avoid heavy animated textures and unnecessary rendering effects.",
+      "Avoid excessive decorative numbering, badges, headings and labels.",
+      "Avoid sacrificing readability or usability for aesthetic consistency."
+    ],
+    "final_design_direction": "Create a distinctive visual experience that feels like a beautifully preserved aerospace engineering manual transformed into a modern interactive scientific instrument. Combine the warmth and character of Apollo-era design with the clarity, spatial organization and precision of a modern scientific atlas. The result should feel timeless, professional, intuitive, lightweight and unmistakably connected to space exploration."
+  }
+}

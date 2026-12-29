@@ -1,0 +1,59 @@
+import { useEffect, type ComponentType } from 'react';
+import { AdminGate } from '../admin/admin-gate';
+import { LinkButton } from '../components/Button';
+import { Link } from '../router';
+import { KeplerFirst, KeplerSecond, KeplerThird } from './kepler';
+import NewtonsCannon from './NewtonsCannon';
+import OrbitComparison from './OrbitComparison';
+
+export interface DemoInfo {
+  id: string;
+  name: string;
+  shows: string;
+}
+export interface DemoProps {
+  demo: DemoInfo;
+}
+
+const DEMOS: (DemoInfo & { view: ComponentType<DemoProps> })[] = [
+  { id: 'D01', name: 'Newton’s Cannon', shows: 'Fire faster and faster: it falls, then orbits, then escapes.', view: NewtonsCannon },
+  { id: 'D02', name: 'Kepler’s First Law', shows: 'Orbits are ellipses, with Earth at a focus and not at the centre.', view: KeplerFirst },
+  { id: 'D03', name: 'Kepler’s Second Law', shows: 'Equal areas in equal times, so satellites speed up near Earth.', view: KeplerSecond },
+  { id: 'D04', name: 'Kepler’s Third Law', shows: 'Bigger orbits take longer, and T² grows with a³.', view: KeplerThird },
+  { id: 'D06', name: 'Orbit Comparison', shows: 'What LEO, MEO and GEO trade against each other.', view: OrbitComparison },
+];
+
+export default function DemoLibrary({ id }: { id?: string }) {
+  const demo = DEMOS.find((d) => d.id === id);
+  return (
+    <AdminGate title="Demonstrations" worksOffline>
+      {demo ? <demo.view key={demo.id} demo={demo} /> : <DemoList />}
+    </AdminGate>
+  );
+}
+
+function DemoList() {
+  useEffect(() => {
+    document.title = 'Demonstrations';
+  }, []);
+  return (
+    <main className="mx-auto max-w-[1100px] px-6 py-10">
+      <div className="flex items-end justify-between">
+        <h1 className="text-[40px]">Demonstrations</h1>
+        <LinkButton href="/admin">Mission Control</LinkButton>
+      </div>
+      <ul className="mt-8 border-t-2 border-ink">
+        {DEMOS.map((d) => (
+          <li key={d.id} className="border-b border-rule">
+            <Link href={`/demos/${d.id}`} className="grid grid-cols-[72px_1fr] items-baseline gap-y-1 px-2 py-4 hover:bg-paper-2">
+              <span className="num text-[18px] text-ink-2">{d.id}</span>
+              <span className="font-heading text-[24px] font-medium tracking-tight">{d.name}</span>
+              <span className="col-start-2 text-[18px]">{d.shows}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-6 text-ink-2">In a demonstration: Space plays or pauses, R resets, M switches between Visual and Engineering, F fills the screen.</p>
+    </main>
+  );
+}

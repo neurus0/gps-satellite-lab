@@ -1,0 +1,1448 @@
+{
+  "project": {
+    "name": "Virtual Space Engineering Laboratory",
+    "event": "Alegria 2027",
+    "institution": "Pillai College of Engineering",
+    "workshop": "Satellite and GPS Technology",
+    "project_type": "Interactive browser-based scientific learning platform",
+    "description": "Develop a reliable, lightweight and scientifically accurate virtual engineering laboratory that enables students to understand satellite technology, orbital mechanics, satellite communication and GNSS positioning through interactive simulations, instructor-controlled demonstrations and individual engineering experiments."
+  },
+  "vision": {
+    "primary_goal": "Transform a conventional technical workshop into an immersive, mission-based engineering experience.",
+    "experience": "Participants should feel like engineers operating scientific instruments and solving real engineering problems rather than students browsing an educational website.",
+    "priorities": [
+      "Scientific accuracy",
+      "Operational reliability",
+      "Educational value",
+      "Intuitive usability",
+      "Performance and accessibility",
+      "Visual aesthetics"
+    ]
+  },
+  "design_system": {
+    "theme": "Retro Orbital Atlas",
+    "instruction": "Apply the previously finalized Retro Orbital Atlas design specification consistently throughout the website.",
+    "design_inspiration": [
+      "Apollo-era aerospace engineering",
+      "Modernist scientific atlases",
+      "Vintage engineering manuals",
+      "Precision scientific instruments"
+    ],
+    "primary_background": "#F4F1E8",
+    "secondary_background": "#E8E3D5",
+    "primary_text": "#292C29",
+    "primary_accent": "#C65D32",
+    "secondary_accent": "#8C3746",
+    "success_color": "#668052",
+    "instrument_panel": "#252824",
+    "fonts": {
+      "headings": "Space Grotesk",
+      "body": "IBM Plex Sans",
+      "technical": "IBM Plex Mono"
+    },
+    "restrictions": [
+      "No generic blue-themed AI website aesthetics",
+      "No glassmorphism",
+      "No excessive gradients or neon effects",
+      "No unnecessary decorative animations",
+      "No generic SaaS dashboard appearance",
+      "No excessive rounded cards",
+      "No unnecessary visual clutter"
+    ]
+  },
+  "workshop_context": {
+    "audience": "B.Tech students, primarily first-year and second-year Electronics and Telecommunication and Electronics and Computer Science students",
+    "difficulty": "Beginner to intermediate with selected advanced engineering concepts",
+    "participant_count": "Not confirmed",
+    "provisional_load_testing_target": 200,
+    "instructor_count": 1,
+    "instructor": "The workshop instructor",
+    "event_start": "10:00",
+    "event_end": "16:30",
+    "internet": "Primarily individual mobile hotspots",
+    "devices": "Individual student laptops",
+    "physical_hardware": false,
+    "software_installation_required": false,
+    "learning_format": "Mission-based storyline combined with a virtual engineering laboratory",
+    "student_experiments": "Individual",
+    "final_competition": "Teams of two using an external quiz platform"
+  },
+  "application_architecture": {
+    "application_type": "Single web application",
+    "interfaces": [
+      "Admin Portal",
+      "Student Portal"
+    ],
+    "separate_presenter_portal": false,
+    "architecture_principles": [
+      "Maintain a modular and reusable codebase",
+      "Separate simulation engines from visualization components",
+      "Perform computationally intensive scientific calculations inside the browser",
+      "Use the backend only for authentication, participant records, workshop state and submissions",
+      "Avoid unnecessary cloud processing",
+      "Design offline functionality from the beginning",
+      "Keep the production application independent of the instructor's personal computer"
+    ],
+    "communication_model": {
+      "student_to_backend": "Same-origin website API endpoints",
+      "backend_to_database": "Server-side database communication",
+      "direct_student_to_supabase_connection": false,
+      "update_mechanism": "Periodic polling",
+      "default_polling_interval_seconds": 10,
+      "polling_jitter": true,
+      "realtime_websocket_required": false,
+      "reconnection_behavior": "Immediately retrieve the current authoritative workshop state after reconnecting.",
+      "reason": "Reduce dependency on persistent connections and direct access to third-party infrastructure over unreliable mobile networks."
+    }
+  },
+  "technology_stack": {
+    "frontend": {
+      "framework": "Next.js",
+      "library": "React",
+      "language": "TypeScript",
+      "styling": "Tailwind CSS"
+    },
+    "visualization": {
+      "2d": "HTML Canvas",
+      "3d": "Three.js where scientifically or educationally necessary",
+      "graphs": "Lightweight charting library or custom Canvas-based graphs",
+      "technical_diagrams": "SVG or Canvas where appropriate"
+    },
+    "simulation": {
+      "implementation": "Independent TypeScript scientific computation modules",
+      "execution": "Client-side",
+      "numerical_accuracy": "Validated against analytical solutions and reference cases"
+    },
+    "backend": {
+      "framework": "Next.js server-side API routes or route handlers",
+      "database": "Supabase PostgreSQL",
+      "authentication": "Secure server-managed sessions and appropriate authentication services",
+      "authorization": "Server-side role and permission validation"
+    },
+    "hosting": {
+      "production": "Vercel",
+      "database_hosting": "Supabase",
+      "version_control": "Git",
+      "repository": "GitHub",
+      "local_development_tunneling": "ngrok if necessary",
+      "production_ngrok_dependency": false
+    },
+    "offline_storage": {
+      "application_assets": "Service Worker and Cache Storage",
+      "pending_submissions": "IndexedDB",
+      "participant_progress": "IndexedDB and synchronized cloud records",
+      "session": "Secure cookies"
+    },
+    "technology_selection_rule": "Avoid unnecessary libraries and dependencies. Prefer lightweight native browser capabilities whenever they adequately satisfy the requirement."
+  },
+  "user_roles": {
+    "admin": {
+      "role_name": "Mission Control",
+      "access": "Instructor only",
+      "permissions": [
+        "Create and manage workshop sessions",
+        "Open and close participant registration",
+        "View registered participants",
+        "Monitor participant connectivity",
+        "Unlock and lock experiments",
+        "Monitor experiment progress",
+        "Access instructor-exclusive demonstrations",
+        "Send announcements",
+        "Activate attention mode",
+        "View experiment submissions",
+        "Display class-wide scientific results",
+        "Export workshop records",
+        "Reset test sessions"
+      ]
+    },
+    "student": {
+      "role_name": "Engineer",
+      "access": "Registered workshop participants",
+      "permissions": [
+        "Register for the workshop",
+        "Access personal dashboard",
+        "View workshop announcements",
+        "Access currently unlocked experiments",
+        "Adjust simulation parameters",
+        "Attempt engineering missions",
+        "View hints and feedback",
+        "Submit experiment results",
+        "View personal progress",
+        "Recover an existing session"
+      ],
+      "restrictions": [
+        "Cannot access administrative controls",
+        "Cannot access private participant records",
+        "Cannot modify workshop state",
+        "Cannot submit results for locked experiments",
+        "Cannot submit results on behalf of other participants"
+      ]
+    }
+  },
+  "registration_and_authentication": {
+    "student_registration": {
+      "method": "Passwordless event registration",
+      "entry_point": "Shared URL or QR code",
+      "fields": [
+        "Full name",
+        "Engineering branch",
+        "Academic year",
+        "Event access code"
+      ],
+      "generated_fields": [
+        "Unique participant ID",
+        "Registration timestamp",
+        "Session identifier",
+        "Unique rejoin code"
+      ],
+      "email_verification_required": false,
+      "conventional_account_creation_required": false,
+      "registration_duration_target_seconds": 30,
+      "duplicate_registration_handling": true
+    },
+    "student_session": {
+      "cookie_based_session": true,
+      "secure_cookie_configuration": true,
+      "persistent_progress": true,
+      "page_refresh_recovery": true,
+      "rejoin_code_recovery": true,
+      "device_change_recovery": true,
+      "description": "Participants must be able to restore their existing identity and workshop progress if they accidentally close the browser, clear their cookies or switch devices."
+    },
+    "admin_authentication": {
+      "separate_from_student_registration": true,
+      "secure_credentials": true,
+      "server_side_role_validation": true,
+      "protected_admin_routes": true,
+      "session_expiration": true
+    },
+    "network_considerations": [
+      "Do not assume every participant has a unique public IP address",
+      "Avoid registration mechanisms that unnecessarily restrict students sharing mobile-carrier IP addresses",
+      "Validate authentication and registration rate limits before the event",
+      "Apply reasonable abuse protection without preventing simultaneous legitimate registrations"
+    ]
+  },
+  "mission_lobby": {
+    "purpose": "Provide a common starting point where participants wait for the workshop to begin.",
+    "features": [
+      "Personalized welcome message",
+      "Participant name",
+      "Unique engineer ID",
+      "Total registered engineer count",
+      "Workshop connection status",
+      "Current mission status",
+      "Incoming announcements",
+      "Available and locked experiments",
+      "Application readiness and download status"
+    ],
+    "preloading": {
+      "enabled": true,
+      "description": "Download and cache the required student laboratory assets while participants wait in the mission lobby.",
+      "priority": [
+        "Core application",
+        "Orbital Mechanics Laboratory",
+        "GNSS Positioning Laboratory",
+        "Precision Timing Laboratory"
+      ],
+      "show_download_progress": true,
+      "show_offline_readiness": true
+    }
+  },
+  "admin_portal": {
+    "name": "Mission Control",
+    "purpose": "Allow one instructor to manage and conduct the entire digital workshop independently.",
+    "dashboard": {
+      "statistics": [
+        "Total registered participants",
+        "Estimated currently connected participants",
+        "Inactive or disconnected participants",
+        "Current active laboratory",
+        "Participants who have started an experiment",
+        "Participants who have completed an experiment",
+        "Participants requiring assistance",
+        "Number of submitted experiment results"
+      ],
+      "connection_tracking": "Use participant heartbeats and last-seen timestamps to estimate connectivity.",
+      "projection_behavior": "The instructor will project the existing admin interface directly. Keep private records, credentials and sensitive controls out of demonstration views without creating a separate presenter application."
+    },
+    "session_controls": [
+      "Create workshop session",
+      "Open registration",
+      "Close registration",
+      "Start workshop",
+      "Unlock laboratory",
+      "Lock laboratory",
+      "Close experiment submissions",
+      "Send announcement",
+      "Activate attention mode",
+      "Deactivate attention mode",
+      "Show class results",
+      "Conclude workshop"
+    ],
+    "attention_mode": {
+      "enabled": true,
+      "display_message": "ATTENTION — MISSION CONTROL",
+      "behavior": "Temporarily pause student simulation interactions without destroying their current simulation state.",
+      "resume_behavior": "Restore the previous student activity and simulation state.",
+      "limitation": "Activation depends on connectivity and the polling interval. Disconnected participants receive the updated state when they reconnect."
+    },
+    "participant_management": [
+      "Search participants",
+      "Filter by branch and academic year",
+      "View registration details",
+      "View laboratory progress",
+      "View submitted results",
+      "Identify duplicate records",
+      "Assist with session recovery"
+    ],
+    "data_export": {
+      "format": "CSV",
+      "exports": [
+        "Participant attendance",
+        "Registration records",
+        "Laboratory completion records",
+        "Experiment submissions",
+        "Workshop summary"
+      ]
+    }
+  },
+  "student_portal": {
+    "name": "Engineer Console",
+    "dashboard_features": [
+      "Participant identity",
+      "Current mission",
+      "Available laboratories",
+      "Locked laboratories",
+      "Experiment progress",
+      "Workshop announcements",
+      "Connection status",
+      "Offline readiness",
+      "Pending synchronization status"
+    ],
+    "experiment_states": [
+      "Locked",
+      "Ready",
+      "In progress",
+      "Submitted",
+      "Completed",
+      "Closed"
+    ],
+    "navigation": {
+      "primary_sections": [
+        "Mission Overview",
+        "Orbital Mechanics Laboratory",
+        "GNSS Positioning Laboratory",
+        "Precision Timing Laboratory"
+      ],
+      "principle": "Students should remain focused on the current workshop activity with minimal unnecessary navigation."
+    }
+  },
+  "experiment_access_control": {
+    "controlled_by": "Admin",
+    "default_state": "All laboratories locked",
+    "unlock_behavior": "The administrator enables a laboratory and connected participants receive the updated state during their next synchronization.",
+    "offline_tradeoff": "Laboratory code and assets may already exist in the browser cache to support offline operation. Interface-level locking is therefore not equivalent to preventing a technically skilled participant from inspecting the code.",
+    "authoritative_enforcement": [
+      "Validate allowed laboratory access when accepting official submissions",
+      "Reject submissions for laboratories that have not been unlocked",
+      "Reject submissions outside the permitted workshop session",
+      "Validate participant identity",
+      "Prevent unauthorized modification of completion records"
+    ],
+    "design_priority": "Prioritize educational progression, offline reliability and simplicity over attempting to implement unnecessary examination-grade security."
+  },
+  "simulation_architecture": {
+    "principle": "Develop shared scientific simulation engines rather than independently implementing every demonstration and laboratory.",
+    "engines": [
+      {
+        "name": "Orbital Mechanics Engine",
+        "priority": 1,
+        "supports": [
+          "Orbital Mechanics Laboratory",
+          "Newton's Cannon",
+          "Kepler's First Law",
+          "Kepler's Second Law",
+          "Kepler's Third Law",
+          "Orbit Comparison"
+        ]
+      },
+      {
+        "name": "GNSS Positioning Engine",
+        "priority": 2,
+        "supports": [
+          "GNSS Positioning Laboratory",
+          "Precision Timing Laboratory",
+          "GPS Trilateration",
+          "Satellite Geometry",
+          "Multipath Interference"
+        ]
+      },
+      {
+        "name": "Satellite Signal and Communication Engine",
+        "priority": 3,
+        "supports": [
+          "Signal Propagation",
+          "Uplink and Downlink",
+          "Message Relay",
+          "RF Link Budget",
+          "Satellite Handover"
+        ]
+      },
+      {
+        "name": "Standalone Scientific Demonstrations",
+        "priority": 4,
+        "supports": [
+          "Satellite Subsystems",
+          "Relativity and GPS"
+        ]
+      }
+    ],
+    "engine_requirements": [
+      "Separate physical calculations from rendering",
+      "Support deterministic simulation results",
+      "Support reproducible initial conditions",
+      "Support configurable parameters",
+      "Support variable simulation speed",
+      "Support pause and resume",
+      "Support reset functionality",
+      "Support independent scientific unit testing",
+      "Operate without a continuous internet connection"
+    ]
+  },
+  "student_laboratories": {
+    "shared_requirements": {
+      "individual_participation": true,
+      "multiple_attempts": true,
+      "progressive_hints": true,
+      "personalized_mission_parameters": true,
+      "stretch_goals": true,
+      "offline_simulation": true,
+      "automatic_feedback": true,
+      "server_validated_completion": true,
+      "difficulty_philosophy": "Tasks must require genuine understanding and reasoning. Do not create difficulty through confusing interfaces, unrealistic physics or unnecessarily complicated mathematics.",
+      "parameter_generation": "Use reproducible participant-specific seeds to create different but comparably difficult mission parameters.",
+      "submission_validation": "Recalculate or validate submitted parameters using the relevant scientific model rather than blindly trusting client-reported success.",
+      "hint_structure": [
+        "Conceptual guidance",
+        "Relevant physical principle or equation",
+        "More specific guidance without immediately revealing the answer"
+      ]
+    },
+    "lab_1": {
+      "name": "Orbital Mechanics Laboratory",
+      "mission": "Establish a satellite in a suitable orbit around Earth.",
+      "target_duration_minutes": {
+        "minimum": 10,
+        "maximum": 15
+      },
+      "simulation_dimension": "2D orbital plane",
+      "physics_model": {
+        "type": "Newtonian two-body orbital mechanics",
+        "earth_model": "Spherical Earth",
+        "gravitational_acceleration": "Inverse-square central gravitational field",
+        "reference_frame": "Earth-centered inertial frame",
+        "atmospheric_drag": "Not explicitly modeled in the initial implementation",
+        "orbital_insertion": "Begin from an elevated insertion point rather than simulate a complete rocket launch from Earth's surface.",
+        "minimum_safe_perigee": "Configurable mission-specific minimum altitude to prevent atmospheric or Earth-intersecting trajectories from being classified as successful orbits."
+      },
+      "student_inputs": [
+        "Initial altitude",
+        "Initial velocity magnitude",
+        "Launch angle relative to local horizontal",
+        "Prograde or retrograde direction where relevant"
+      ],
+      "excluded_inputs": [
+        "Orbital inclination as a determinant of orbit shape or orbital period",
+        "Rocket staging",
+        "Atmospheric propulsion",
+        "Advanced orbital perturbations"
+      ],
+      "visualization": [
+        "Earth",
+        "Satellite position",
+        "Predicted trajectory",
+        "Actual simulated trajectory",
+        "Velocity vector",
+        "Gravitational acceleration vector",
+        "Target orbital region",
+        "Perigee marker",
+        "Apogee marker"
+      ],
+      "telemetry": [
+        "Elapsed simulation time",
+        "Current altitude",
+        "Current velocity",
+        "Orbital period for bound elliptical trajectories",
+        "Perigee altitude",
+        "Apogee altitude",
+        "Orbital eccentricity",
+        "Specific orbital energy",
+        "Angular momentum",
+        "Orbit classification"
+      ],
+      "outcomes": [
+        "Earth collision",
+        "Unsafe atmospheric-intersecting trajectory",
+        "Safe circular orbit",
+        "Safe elliptical orbit",
+        "Escape trajectory",
+        "Mission requirements not satisfied",
+        "Mission successfully completed"
+      ],
+      "mission_types": [
+        "Achieve a safe orbit",
+        "Achieve an orbit within a specified altitude range",
+        "Achieve a nearly circular orbit",
+        "Achieve a specified elliptical orbit",
+        "Meet an orbital period requirement",
+        "Complete an orbital insertion within a specified velocity budget"
+      ],
+      "stretch_goals": [
+        "Minimize orbital eccentricity",
+        "Achieve more precise target orbital parameters",
+        "Compare alternative successful insertion strategies"
+      ],
+      "success_validation": [
+        "Check whether the orbit is gravitationally bound where required",
+        "Check predicted perigee against the minimum safe altitude",
+        "Check mission-specific altitude requirements",
+        "Check eccentricity tolerance",
+        "Check orbital period tolerance",
+        "Check applicable velocity constraints"
+      ],
+      "scientific_validation": [
+        "Compare circular orbital velocity against the analytical solution",
+        "Compare orbital period against Keplerian predictions",
+        "Validate bound and unbound orbit classification",
+        "Validate perigee and apogee calculations",
+        "Check numerical conservation of energy and angular momentum where appropriate"
+      ]
+    },
+    "lab_2": {
+      "name": "GNSS Positioning Laboratory",
+      "mission": "Determine an unknown receiver position using distance and signal travel-time measurements.",
+      "target_duration_minutes": {
+        "minimum": 15,
+        "maximum": 20
+      },
+      "simulation_dimension": "2D",
+      "physics_model": {
+        "type": "Educational two-dimensional trilateration model",
+        "distance_model": "Euclidean distance",
+        "signal_speed": 299792458,
+        "signal_speed_unit": "m/s",
+        "reference_positions": "Known simulated coordinates",
+        "receiver_position": "Unknown position generated from a reproducible mission seed"
+      },
+      "student_tools": [
+        "Coordinate grid",
+        "Known reference points",
+        "Distance-circle construction",
+        "Signal travel-time measurements",
+        "Distance calculation tools",
+        "Interactive receiver placement",
+        "Position submission"
+      ],
+      "levels": [
+        {
+          "level": 1,
+          "name": "Basic Trilateration",
+          "objective": "Use exact distances from suitable reference points to determine a unique receiver position."
+        },
+        {
+          "level": 2,
+          "name": "Signal-Based Positioning",
+          "objective": "Convert signal travel times into distances and determine the receiver position."
+        },
+        {
+          "level": 3,
+          "name": "Imperfect Measurements",
+          "objective": "Estimate the receiver position when measurements contain errors."
+        },
+        {
+          "level": 4,
+          "name": "Unreliable Signal",
+          "objective": "Investigate inconsistent measurements using sufficient redundant reference observations."
+        }
+      ],
+      "outputs": [
+        "Submitted receiver coordinates",
+        "Actual receiver coordinates after submission",
+        "Absolute positioning error",
+        "Measurement distances",
+        "Measurement residuals",
+        "Mission completion status"
+      ],
+      "assessment": {
+        "method": "Numerical position-error tolerance",
+        "automatic_solution_before_submission": false,
+        "multiple_attempts": true,
+        "show_feedback_after_submission": true
+      },
+      "class_results": {
+        "enabled": true,
+        "admin_visualization": "Scatter plot of participant position estimates",
+        "normalized_coordinates": "When participants receive different target positions, plot estimation error vectors relative to each participant's true position instead of combining raw coordinates.",
+        "show_true_position": true,
+        "show_mean_error": true,
+        "show_error_distribution": true,
+        "show_number_of_submissions": true,
+        "educational_objective": "Explain accuracy, precision, systematic bias and measurement uncertainty using actual participant results."
+      },
+      "limitations": [
+        "Clearly identify this as an educational two-dimensional model",
+        "Do not present exact-distance trilateration as a complete real-world GPS receiver algorithm",
+        "Introduce pseudorange and receiver clock bias separately"
+      ]
+    },
+    "lab_3": {
+      "name": "Precision Timing and GPS Error Laboratory",
+      "mission": "Diagnose and improve the accuracy of a simulated satellite navigation system.",
+      "target_duration_minutes": {
+        "minimum": 10,
+        "maximum": 15
+      },
+      "simulation_dimension": "2D with receiver clock bias",
+      "physics_model": {
+        "measurement_type": "Pseudorange",
+        "unknowns": [
+          "Receiver X coordinate",
+          "Receiver Y coordinate",
+          "Common receiver clock bias"
+        ],
+        "solver": "Appropriate least-squares or equivalent positioning estimation method",
+        "timing_relationship": "Equivalent range error equals signal propagation speed multiplied by timing error."
+      },
+      "student_inputs": [
+        "Common receiver clock offset",
+        "Individual satellite clock error",
+        "Satellite geometry",
+        "Number of visible satellites",
+        "Atmospheric range delay",
+        "Multipath range error",
+        "Measurement noise"
+      ],
+      "visualization": [
+        "Reference satellite positions",
+        "True receiver position",
+        "Estimated receiver position",
+        "Pseudorange measurements",
+        "Measurement uncertainty",
+        "Individual measurement residuals",
+        "Position-error vector",
+        "Geometry quality indicators"
+      ],
+      "scientific_requirements": [
+        "Distinguish common receiver clock bias from individual satellite clock errors",
+        "Demonstrate that an estimated common receiver clock bias can absorb a shared timing offset under suitable modeling assumptions",
+        "Demonstrate that an individual satellite measurement error can distort the estimated position",
+        "Do not equate range measurement error directly with receiver position error",
+        "Demonstrate the influence of satellite geometry on position estimation",
+        "Use sufficient redundant measurements for fault detection and isolation",
+        "In the simplified two-dimensional model with three unknowns, use at least four independent observations for residual-based fault detection and generally at least five for single-fault isolation under suitable geometry",
+        "Do not imply that measurement count alone guarantees successful fault identification"
+      ],
+      "mission_types": [
+        "Estimate the effect of a timing error",
+        "Compare common receiver and individual satellite clock errors",
+        "Identify an inconsistent satellite measurement",
+        "Improve receiver positioning accuracy",
+        "Compare good and poor satellite geometry",
+        "Diagnose multipath interference"
+      ],
+      "outputs": [
+        "Estimated receiver position",
+        "Actual receiver position",
+        "Positioning error",
+        "Equivalent timing-induced range error",
+        "Estimated receiver clock bias",
+        "Satellite visibility",
+        "Measurement residuals",
+        "Geometry quality indicator",
+        "Mission completion status"
+      ]
+    }
+  },
+  "instructor_demonstration_library": {
+    "access": "Admin only during normal workshop operation",
+    "offline_access": true,
+    "demonstrations": [
+      {
+        "id": "D01",
+        "name": "Newton's Cannon",
+        "engine": "Orbital Mechanics Engine",
+        "objective": "Demonstrate the relationship between horizontal velocity, gravitational attraction, falling, orbiting and escaping.",
+        "controls": [
+          "Initial velocity",
+          "Initial altitude",
+          "Playback speed",
+          "Trajectory visibility"
+        ]
+      },
+      {
+        "id": "D02",
+        "name": "Kepler's First Law",
+        "engine": "Orbital Mechanics Engine",
+        "objective": "Visualize elliptical orbits with Earth located at one focus.",
+        "controls": [
+          "Semi-major axis",
+          "Eccentricity",
+          "Focus markers",
+          "Mathematical overlays"
+        ]
+      },
+      {
+        "id": "D03",
+        "name": "Kepler's Second Law",
+        "engine": "Orbital Mechanics Engine",
+        "objective": "Demonstrate equal areas swept in equal time and the variation of orbital velocity.",
+        "controls": [
+          "Orbital eccentricity",
+          "Equal-time intervals",
+          "Swept-area visualization",
+          "Velocity vectors"
+        ]
+      },
+      {
+        "id": "D04",
+        "name": "Kepler's Third Law",
+        "engine": "Orbital Mechanics Engine",
+        "objective": "Demonstrate the relationship between semi-major axis and orbital period through live graphs, comparisons and appropriate mathematical derivations.",
+        "controls": [
+          "Semi-major axis",
+          "Orbit comparison",
+          "Orbital period graph",
+          "Mathematical derivation visibility"
+        ]
+      },
+      {
+        "id": "D05",
+        "name": "Satellite Subsystems",
+        "engine": "Standalone",
+        "objective": "Explain the basic physical architecture and functional subsystems of an artificial satellite.",
+        "subsystems": [
+          "Solar panels",
+          "Power storage",
+          "Payload",
+          "Antennas",
+          "Onboard computer",
+          "Attitude control",
+          "Propulsion"
+        ],
+        "visualization": "Lightweight interactive satellite illustration or optional 3D model with identifiable components."
+      },
+      {
+        "id": "D06",
+        "name": "Orbit Comparison",
+        "engine": "Orbital Mechanics Engine",
+        "objective": "Compare different Earth orbit classifications and their engineering applications.",
+        "topics": [
+          "LEO",
+          "MEO",
+          "GEO",
+          "Orbital inclination",
+          "Orbital altitude",
+          "Orbital period",
+          "Orbital velocity",
+          "Coverage footprint"
+        ]
+      },
+      {
+        "id": "D07",
+        "name": "Signal Propagation",
+        "engine": "Satellite Signal and Communication Engine",
+        "objective": "Visualize electromagnetic signal propagation and finite signal travel time.",
+        "controls": [
+          "Distance",
+          "Frequency",
+          "Playback speed",
+          "Signal pulse transmission"
+        ],
+        "scientific_note": "Changing frequency must not incorrectly change the propagation speed of electromagnetic waves in vacuum."
+      },
+      {
+        "id": "D08",
+        "name": "Uplink and Downlink",
+        "engine": "Satellite Signal and Communication Engine",
+        "objective": "Explain the transmission of information between ground stations and satellites.",
+        "visualization": [
+          "Ground station",
+          "Satellite",
+          "Uplink path",
+          "Downlink path",
+          "Transponder",
+          "Directional antennas"
+        ]
+      },
+      {
+        "id": "D09",
+        "name": "Message Relay",
+        "engine": "Satellite Signal and Communication Engine",
+        "objective": "Demonstrate the journey of a user-defined message through a satellite communication system.",
+        "controls": [
+          "Message input",
+          "Source ground station",
+          "Destination ground station",
+          "Satellite position",
+          "Satellite altitude"
+        ],
+        "outputs": [
+          "Message transmission visualization",
+          "Uplink delay",
+          "Downlink delay",
+          "Total propagation delay"
+        ]
+      },
+      {
+        "id": "D10",
+        "name": "RF Link Budget",
+        "engine": "Satellite Signal and Communication Engine",
+        "objective": "Explain how transmission power, distance, frequency, antenna gains and propagation losses affect received signal power.",
+        "controls": [
+          "Transmit power",
+          "Transmit antenna gain",
+          "Receive antenna gain",
+          "Operating frequency",
+          "Communication distance",
+          "Additional signal losses",
+          "Receiver sensitivity"
+        ],
+        "outputs": [
+          "Free-space path loss",
+          "Received signal power",
+          "Link margin",
+          "Graphical link budget breakdown",
+          "Communication suitability indicator"
+        ],
+        "scientific_requirements": [
+          "Maintain consistent units",
+          "Correctly distinguish dB, dBi and dBm",
+          "Use appropriate free-space propagation equations",
+          "Clearly communicate model assumptions",
+          "Provide mathematical and visual derivations where appropriate"
+        ]
+      },
+      {
+        "id": "D11",
+        "name": "Satellite Handover",
+        "engine": "Satellite Signal and Communication Engine",
+        "objective": "Demonstrate how a ground terminal transitions between moving LEO satellites as visibility and coverage change.",
+        "controls": [
+          "Satellite movement",
+          "Ground terminal position",
+          "Coverage region",
+          "Minimum elevation angle"
+        ]
+      },
+      {
+        "id": "D12",
+        "name": "GPS Trilateration",
+        "engine": "GNSS Positioning Engine",
+        "objective": "Explain positioning using progressively available reference measurements.",
+        "progression": [
+          "One reference",
+          "Two references",
+          "Three suitable references in 2D",
+          "Three-dimensional positioning",
+          "Receiver clock bias",
+          "Four suitable satellite observations for standard 3D positioning with clock bias"
+        ]
+      },
+      {
+        "id": "D13",
+        "name": "Satellite Geometry",
+        "engine": "GNSS Positioning Engine",
+        "objective": "Demonstrate the effects of satellite distribution and Dilution of Precision on navigation accuracy.",
+        "controls": [
+          "Satellite arrangement",
+          "Measurement noise",
+          "Satellite visibility"
+        ]
+      },
+      {
+        "id": "D14",
+        "name": "Multipath Interference",
+        "engine": "GNSS Positioning Engine",
+        "objective": "Visualize how reflected GNSS signals introduce additional path length and biased measurements.",
+        "visualization": [
+          "Direct signal",
+          "Reflected signal",
+          "Buildings or obstacles",
+          "Additional signal path",
+          "Biased range measurement",
+          "Estimated position error"
+        ]
+      },
+      {
+        "id": "D15",
+        "name": "Relativity and GPS",
+        "engine": "Standalone",
+        "objective": "Explain why satellite clock rates must be corrected for relativistic effects.",
+        "topics": [
+          "Special relativity",
+          "Gravitational time dilation",
+          "Satellite clock-rate difference",
+          "Accumulated timing offset",
+          "Equivalent range error"
+        ],
+        "scientific_requirements": [
+          "Explain the approximate net GPS satellite clock-rate difference of 38 microseconds per day before correction",
+          "Explain that this corresponds to approximately 11 kilometers of equivalent accumulated range error per day",
+          "Do not present this value as a guaranteed receiver position error",
+          "Clearly distinguish illustrative models from actual GPS timing correction mechanisms"
+        ]
+      }
+    ],
+    "shared_demonstration_controls": [
+      "Play",
+      "Pause",
+      "Resume",
+      "Reset",
+      "Playback speed",
+      "Parameter adjustment",
+      "Full-screen visualization",
+      "Toggle annotations",
+      "Toggle numerical information",
+      "Toggle mathematical overlays"
+    ],
+    "visualization_modes": {
+      "visual_mode": {
+        "purpose": "Intuitive explanation for introductory understanding",
+        "features": [
+          "Minimal numerical information",
+          "Clear animation",
+          "Essential labels",
+          "Simplified visual representation"
+        ]
+      },
+      "engineering_mode": {
+        "purpose": "Detailed explanation of scientific relationships",
+        "features": [
+          "Equations",
+          "Mathematical derivations",
+          "Graphs",
+          "Vectors",
+          "Physical parameters",
+          "Numerical telemetry",
+          "Model assumptions"
+        ]
+      }
+    }
+  },
+  "notifications_and_workshop_state": {
+    "notification_types": [
+      "Workshop started",
+      "Laboratory unlocked",
+      "Laboratory closing",
+      "Mission announcement",
+      "Attention required",
+      "Lunch break",
+      "Workshop resumed",
+      "Workshop concluded"
+    ],
+    "delivery": {
+      "method": "Periodic retrieval through website API",
+      "default_interval_seconds": 10,
+      "persistent_announcements": true,
+      "browser_system_notifications_required": false,
+      "duplicate_notification_prevention": true
+    },
+    "state_management": {
+      "authoritative_source": "Cloud database",
+      "state_versioning": true,
+      "refresh_recovery": true,
+      "reconnection_synchronization": true,
+      "local_state_preservation": true
+    }
+  },
+  "database_design": {
+    "principle": "Store only information necessary for workshop management and educational assessment.",
+    "proposed_tables": [
+      {
+        "name": "workshop_sessions",
+        "purpose": "Manage individual workshop events and test sessions"
+      },
+      {
+        "name": "participants",
+        "purpose": "Store registered participant identities and academic details"
+      },
+      {
+        "name": "participant_sessions",
+        "purpose": "Manage participant authentication, recovery and connection tracking"
+      },
+      {
+        "name": "workshop_state",
+        "purpose": "Store active laboratory, access restrictions and attention mode"
+      },
+      {
+        "name": "laboratories",
+        "purpose": "Store laboratory definitions and configuration"
+      },
+      {
+        "name": "mission_assignments",
+        "purpose": "Store participant-specific mission parameters and reproducible seeds"
+      },
+      {
+        "name": "experiment_submissions",
+        "purpose": "Store submitted parameters, results and validation outcomes"
+      },
+      {
+        "name": "experiment_progress",
+        "purpose": "Store laboratory completion status and relevant attempt summaries"
+      },
+      {
+        "name": "announcements",
+        "purpose": "Store instructor announcements and notifications"
+      }
+    ],
+    "storage_restrictions": [
+      "Do not store continuous simulation frames",
+      "Do not continuously upload orbital coordinates",
+      "Do not record every slider movement",
+      "Do not store unnecessary browser interaction logs",
+      "Do not collect unnecessary personal information",
+      "Do not duplicate large scientific assets in the database"
+    ],
+    "data_retention": "Provide an appropriate post-event retention and deletion mechanism."
+  },
+  "offline_functionality": {
+    "priority": "Mandatory",
+    "implementation_phase": "From initial architecture",
+    "strategy": "Use the same simulation engines and application code for online and offline operation wherever possible.",
+    "student_offline_capabilities": [
+      "Continue an already unlocked laboratory",
+      "Adjust simulation parameters",
+      "Run scientific calculations",
+      "View visualizations",
+      "Preserve experiment progress",
+      "Queue pending submissions locally"
+    ],
+    "student_offline_limitations": [
+      "Cannot guarantee receipt of new experiment unlocks",
+      "Cannot receive new announcements until reconnection",
+      "Cannot confirm official submission acceptance without server connectivity",
+      "Cannot guarantee registration without internet access"
+    ],
+    "admin_offline_package": {
+      "required": true,
+      "self_contained": true,
+      "includes": [
+        "All available instructor demonstrations",
+        "Scientific simulation engines",
+        "Required fonts",
+        "Scientific illustrations",
+        "Graphical assets",
+        "Dependencies"
+      ],
+      "external_cdn_dependencies": false,
+      "cloud_authentication_required_for_local_backup": false,
+      "purpose": "Allow the instructor to continue teaching if the venue loses internet access or cloud services become unavailable."
+    },
+    "synchronization": {
+      "preserve_pending_submissions": true,
+      "retry_failed_submissions": true,
+      "deduplicate_submissions": true,
+      "validate_after_reconnection": true,
+      "show_pending_status": true,
+      "show_accepted_status": true,
+      "show_rejected_status_with_reason": true
+    }
+  },
+  "performance_requirements": {
+    "network_environment": "Potentially unstable and congested mobile hotspot connections",
+    "optimization_principles": [
+      "Minimize initial page download size",
+      "Compress graphical assets",
+      "Use code splitting",
+      "Lazy-load optional visualization components",
+      "Cache frequently used assets",
+      "Preload essential laboratories during the mission lobby",
+      "Avoid continuous server communication",
+      "Avoid video streaming",
+      "Avoid unnecessary third-party services",
+      "Batch network requests where practical",
+      "Use lightweight API responses",
+      "Pause unnecessary rendering when a simulation is inactive"
+    ],
+    "rendering": {
+      "dedicated_gpu_required": false,
+      "integrated_graphics_support": true,
+      "adaptive_rendering_quality": true,
+      "reduced_quality_mode": true,
+      "2d_fallback_where_appropriate": true,
+      "avoid_unnecessary_3d_rendering": true
+    },
+    "provisional_performance_targets": {
+      "initial_application_transfer_mb": 1,
+      "essential_student_assets_total_mb": 10,
+      "interactive_simulation_target_fps": 60,
+      "acceptable_low_end_simulation_fps": 30,
+      "standard_notification_delay_seconds": 10
+    },
+    "target_note": "Performance values are provisional engineering targets and must be validated on representative student laptops and throttled network connections."
+  },
+  "security": {
+    "requirements": [
+      "Enforce administrative authorization on the server",
+      "Protect private administrative routes",
+      "Validate all submitted data",
+      "Use secure session cookies",
+      "Protect state-changing requests against unauthorized cross-site requests",
+      "Keep database service credentials exclusively on the server",
+      "Apply database access policies and least-privilege permissions",
+      "Validate participant ownership of submissions",
+      "Sanitize displayed user-generated content",
+      "Prevent duplicate submission processing",
+      "Protect workshop records against accidental deletion",
+      "Securely generate and store participant recovery codes",
+      "Avoid exposing unnecessary participant details on the projected dashboard"
+    ],
+    "threat_model": "A small educational workshop rather than a high-stakes examination platform. Implement reasonable security without introducing unnecessary complexity."
+  },
+  "accessibility_and_usability": {
+    "requirements": [
+      "Readable typography",
+      "Accessible colour contrast",
+      "Clearly visible focus indicators",
+      "Keyboard-accessible controls",
+      "Labels and units for numerical values",
+      "Scientific status indicators that do not rely on colour alone",
+      "Reduced-motion support",
+      "Clear error messages",
+      "Consistent navigation",
+      "Predictable control behavior",
+      "Responsive layouts for common laptop resolutions"
+    ],
+    "primary_device": "Laptop",
+    "secondary_device": "Tablet or mobile browser where practical",
+    "design_rule": "Do not compromise the main laptop-based scientific laboratory experience merely to achieve identical layouts on every screen size."
+  },
+  "scientific_accuracy": {
+    "requirements": [
+      "Use established physical and mathematical equations",
+      "Maintain consistent units throughout calculations",
+      "Document scientific assumptions",
+      "Distinguish idealized educational models from operational satellite systems",
+      "Validate simulations against analytical reference cases",
+      "Avoid physically incorrect animations",
+      "Handle invalid parameter combinations correctly",
+      "Avoid misleading numerical precision",
+      "Clearly identify exaggerated visual scales",
+      "Ensure mission objectives are mathematically achievable",
+      "Provide reproducible scientific results"
+    ],
+    "testing": [
+      "Unit tests for scientific calculations",
+      "Reference-case comparisons",
+      "Numerical stability tests",
+      "Parameter boundary tests",
+      "Mission solvability tests",
+      "Regression tests"
+    ]
+  },
+  "external_competition": {
+    "included_in_custom_website": false,
+    "platform": "Existing online quiz service to be selected separately",
+    "team_size": 2,
+    "required_features": [
+      "Automatic question time limits",
+      "Live leaderboard",
+      "Correct answer reveal after each question",
+      "Response statistics",
+      "Unanswered question handling",
+      "Fastest correct response where supported",
+      "Automatic ranking"
+    ],
+    "proposed_question_timing": {
+      "rapid_recall_questions_seconds": 10,
+      "reasoning_questions_seconds": 20,
+      "calculation_questions_seconds": 30
+    },
+    "timing_status": "Final settings will be determined after selecting and testing the external quiz platform.",
+    "excluded_custom_features": [
+      "Custom quiz engine",
+      "Custom multiplayer competition backend",
+      "Custom competition scoring",
+      "Custom competition leaderboard",
+      "Custom team matchmaking"
+    ]
+  },
+  "development_priorities": {
+    "P0_must_have": [
+      "Core application architecture",
+      "Admin and student portals",
+      "Registration and session management",
+      "Participant recovery mechanism",
+      "Experiment unlocking",
+      "Orbital Mechanics Engine",
+      "Orbital Mechanics Laboratory",
+      "GNSS Positioning Engine",
+      "GNSS Positioning Laboratory",
+      "Core orbital demonstrations",
+      "GPS trilateration demonstration",
+      "Offline architecture",
+      "Offline instructor backup",
+      "CSV export",
+      "Scientific validation",
+      "Reliable reconnection and synchronization"
+    ],
+    "P1_high_priority": [
+      "Precision Timing and GPS Error Laboratory",
+      "Satellite Signal and Communication Engine",
+      "Signal propagation demonstrations",
+      "Uplink and downlink demonstration",
+      "Message relay demonstration",
+      "RF link budget demonstration",
+      "Satellite geometry demonstration",
+      "Multipath demonstration",
+      "Relativity demonstration",
+      "Participant-specific missions",
+      "Progressive hints",
+      "Attention mode",
+      "Live class result visualization",
+      "Stretch goals",
+      "Additional engineering overlays"
+    ],
+    "P2_optional_enhancements": [
+      "Advanced interactive 3D satellite anatomy",
+      "Advanced satellite handover visualization",
+      "Cinematic introduction",
+      "Optional achievements",
+      "Optional sound effects",
+      "Additional aesthetic refinements"
+    ],
+    "scope_rule": "The complete target includes three laboratories and fifteen demonstrations. However, a reliable and scientifically validated P0 implementation takes priority over completing optional or advanced features."
+  },
+  "development_roadmap": [
+    {
+      "phase": 1,
+      "name": "Project Foundation",
+      "deliverables": [
+        "Repository structure",
+        "Technology configuration",
+        "Shared design system",
+        "Application architecture",
+        "Offline caching foundation"
+      ]
+    },
+    {
+      "phase": 2,
+      "name": "Orbital Mechanics Engine",
+      "deliverables": [
+        "Scientific calculation modules",
+        "Orbital visualization",
+        "Numerical validation",
+        "Orbital Mechanics Laboratory",
+        "Newton and Kepler demonstrations"
+      ]
+    },
+    {
+      "phase": 3,
+      "name": "Core Workshop Infrastructure",
+      "deliverables": [
+        "Admin authentication",
+        "Student registration",
+        "Session management",
+        "Database integration",
+        "Mission lobby",
+        "Experiment access control",
+        "Participant recovery"
+      ]
+    },
+    {
+      "phase": 4,
+      "name": "GNSS Positioning Engine",
+      "deliverables": [
+        "Trilateration calculations",
+        "Least-squares estimation",
+        "GNSS Positioning Laboratory",
+        "GPS trilateration demonstration",
+        "Scientific validation"
+      ]
+    },
+    {
+      "phase": 5,
+      "name": "Precision Timing Laboratory",
+      "deliverables": [
+        "Pseudorange modeling",
+        "Clock bias estimation",
+        "Measurement error modeling",
+        "Satellite geometry visualization",
+        "Fault detection exercises"
+      ]
+    },
+    {
+      "phase": 6,
+      "name": "Satellite Communication Engine",
+      "deliverables": [
+        "Signal propagation",
+        "Uplink and downlink",
+        "Message relay",
+        "RF link budget",
+        "Satellite handover"
+      ]
+    },
+    {
+      "phase": 7,
+      "name": "Remaining Demonstrations",
+      "deliverables": [
+        "Satellite anatomy",
+        "Relativity",
+        "Additional instructor visualizations"
+      ]
+    },
+    {
+      "phase": 8,
+      "name": "Workshop Management Enhancements",
+      "deliverables": [
+        "Progress monitoring",
+        "Announcements",
+        "Attention mode",
+        "Live class results",
+        "CSV exports",
+        "Participant-specific missions"
+      ]
+    },
+    {
+      "phase": 9,
+      "name": "Offline Verification and Optimization",
+      "deliverables": [
+        "Complete offline demonstration package",
+        "Synchronization tests",
+        "Asset optimization",
+        "Network throttling tests",
+        "Low-performance hardware tests"
+      ]
+    },
+    {
+      "phase": 10,
+      "name": "Deployment and Rehearsal",
+      "deliverables": [
+        "Vercel deployment",
+        "Supabase configuration",
+        "Infrastructure quota verification",
+        "Simultaneous participant testing",
+        "External quiz platform testing",
+        "Complete workshop rehearsal",
+        "Emergency backup verification"
+      ]
+    }
+  ],
+  "testing_and_acceptance_criteria": {
+    "functional_testing": [
+      "Students can register successfully",
+      "Sessions persist after refreshing the browser",
+      "Participants can recover their previous identity",
+      "Admin authentication and authorization work correctly",
+      "Laboratories unlock and lock correctly",
+      "Announcements are delivered without duplication",
+      "Experiment submissions are validated",
+      "Completion records remain accurate",
+      "CSV exports contain the expected information"
+    ],
+    "scientific_testing": [
+      "Orbital calculations match known reference solutions",
+      "Collision and escape trajectories are correctly classified",
+      "Unsafe perigees are rejected",
+      "Trilateration calculations produce correct positions",
+      "Pseudorange models correctly incorporate clock bias",
+      "Timing and range conversions are accurate",
+      "Measurement errors are represented correctly",
+      "Every assigned mission is solvable"
+    ],
+    "performance_testing": [
+      "Simultaneous registrations",
+      "Simultaneous laboratory access",
+      "Simultaneous result submissions",
+      "Up to the provisional participant load",
+      "Slow mobile hotspot connections",
+      "High-latency connections",
+      "Temporary network disconnection",
+      "Browser refresh during experiments",
+      "Laptops without dedicated graphics cards"
+    ],
+    "offline_testing": [
+      "Unlocked laboratories remain usable after disconnection",
+      "Local progress is preserved",
+      "Pending submissions survive page refreshes",
+      "Submissions synchronize after reconnecting",
+      "Instructor demonstrations run without internet access",
+      "Offline assets do not depend on external CDNs"
+    ],
+    "pre_event_infrastructure_checks": [
+      "Verify current Vercel hosting limits",
+      "Verify current Supabase database and authentication limits",
+      "Verify database project is active",
+      "Verify public website accessibility on major mobile Indian networks",
+      "Verify simultaneous registration behavior",
+      "Verify external quiz participant capacity",
+      "Verify API request consumption under realistic polling load"
+    ],
+    "operational_testing": [
+      "A single instructor can operate the platform independently",
+      "Switching between PowerPoint and website demonstrations is convenient",
+      "The admin dashboard is suitable for projection",
+      "Participants require no software installation",
+      "Experiments fit within the available workshop time",
+      "Emergency backup procedures are practical"
+    ]
+  },
+  "scope_exclusions": [
+    "Separate presenter portal",
+    "Custom quiz platform",
+    "Custom competition engine",
+    "Custom competition leaderboard",
+    "Full rocket launch simulation",
+    "Advanced atmospheric flight simulation",
+    "Physical hardware integration",
+    "Mandatory participant software installation",
+    "Mandatory participant email verification",
+    "Continuous cloud-based simulation calculations",
+    "Continuous simulation telemetry uploads",
+    "Production dependency on ngrok",
+    "Production dependency on the instructor's laptop",
+    "Unnecessary multiplayer functionality",
+    "Heavy decorative 3D website elements"
+  ],
+  "expected_deliverables": [
+    "Production-ready deployed website",
+    "Secure Admin Portal",
+    "Student Engineer Console",
+    "Participant registration and session recovery system",
+    "Mission lobby",
+    "Reusable scientific simulation engines",
+    "Three student engineering laboratories",
+    "Fifteen instructor scientific demonstrations",
+    "Instructor-controlled laboratory access",
+    "Workshop announcement system",
+    "Attention mode",
+    "Participant progress monitoring",
+    "Class-wide scientific result visualization",
+    "Cloud database integration",
+    "CSV export functionality",
+    "Self-contained offline instructor demonstration package",
+    "Scientific validation tests",
+    "GitHub source code repository",
+    "Deployment documentation",
+    "Workshop operation documentation",
+    "Emergency backup procedures"
+  ],
+  "implementation_instructions": [
+    "Treat this document as the master project specification.",
+    "Follow the previously approved Retro Orbital Atlas design system.",
+    "Build the application incrementally using the defined development priorities.",
+    "Do not implement every feature simultaneously.",
+    "Complete and scientifically validate each simulation engine before extending it.",
+    "Reuse scientific computation modules across laboratories and demonstrations.",
+    "Keep the codebase modular, maintainable and well documented.",
+    "Do not introduce features outside the defined scope without justification.",
+    "Do not use placeholder scientific behavior in completed simulations.",
+    "Ensure every interactive control has a meaningful and functional purpose.",
+    "Do not fabricate participant statistics or submission records.",
+    "Keep all demonstration and test data clearly distinguishable from actual workshop records.",
+    "Prioritize reliability and scientific accuracy over visual complexity.",
+    "Ensure the final experience can be operated by one instructor under real college workshop conditions."
+  ],
+  "final_acceptance_statement": "The completed application should feel like a carefully designed, interactive aerospace engineering laboratory rather than another generic educational website. It must enable students to understand scientific principles through meaningful experimentation while remaining lightweight, reliable, intuitive, scientifically accurate and operationally manageable under the constraints of Alegria 2027."
+}
