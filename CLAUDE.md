@@ -4,7 +4,7 @@
 
 Browser-based lab for a one-day Satellite and GPS workshop at Pillai College of Engineering. One instructor runs it. FY/SY B.Tech students use their own laptops on mobile hotspots. Load target: 200 students.
 
-**Status: Phases 1–3 built and live. Labs 2 and 3, D12 and the classroom tools built. The no-internet backup too. Next: demos D13–D15.** Every push to `main` updates the live site. Build one phase at a time, and only when the user asks for it.
+**Status: Phases 1–3 built and live. Labs 2 and 3, D12 and the classroom tools built. The no-internet backup too. All demos except D11. Next: the pilot, then fixes and Phase 8.** Every push to `main` updates the live site. Build one phase at a time, and only when the user asks for it.
 
 ## Commands (run from the project root)
 

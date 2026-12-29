@@ -28,7 +28,7 @@ test('the backup file runs every lab and demo from a USB drive with no network',
   await page.evaluate(() => document.fonts.ready);
   expect(await page.evaluate(() => [...document.fonts].filter((f) => f.status === 'loaded').length)).toBeGreaterThan(2);
 
-  for (const demo of ['Newton’s Cannon', 'Kepler’s First Law', 'Kepler’s Second Law', 'Kepler’s Third Law', 'Orbit Comparison', 'GPS Trilateration']) {
+  for (const demo of ['Newton’s Cannon', 'Kepler’s First Law', 'Kepler’s Second Law', 'Kepler’s Third Law', 'Satellite Subsystems', 'Orbit Comparison', 'Signal Propagation', 'Uplink and Downlink', 'Message Relay', 'RF Link Budget', 'GPS Trilateration', 'Satellite Geometry', 'Multipath', 'Relativity and GPS']) {
     await page.getByRole('link', { name: demo }).click();
     await expect(page.getByRole('heading', { level: 1, name: demo })).toBeVisible();
     await expect(page.locator('svg[role=img]').first()).toBeVisible();

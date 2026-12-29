@@ -41,7 +41,7 @@ export function DemoFrame({ demo, player, mode, setMode, toggles, onReset, plot,
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.ctrlKey || e.metaKey || e.altKey || (e.target as HTMLElement).closest('input, button, a')) return;
+      if (e.ctrlKey || e.metaKey || e.altKey || (e.target as HTMLElement).closest('input, button, a, select')) return;
       if (e.key === ' ') player.toggle();
       else if (e.key === 'r') onReset();
       else if (e.key === 'm') setMode(detailed ? 'visual' : 'engineering');
