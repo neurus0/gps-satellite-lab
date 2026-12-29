@@ -116,7 +116,7 @@ function MissionControl() {
           <Button disabled={!data} onClick={() => setProjecting('results')}>
             Class results
           </Button>
-          <LinkButton href="/demos">Labs and demonstrations</LinkButton>
+          <LinkButton href="/demos">Demonstrations</LinkButton>
           <Button onClick={signOut}>Sign out</Button>
         </div>
         <div className="stripe" />

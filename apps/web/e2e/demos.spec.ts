@@ -70,6 +70,13 @@ test('trilateration tells the story of one, two, three and the clock', async ({ 
   await expect(page.locator('dd').nth(1)).toHaveText('5.0ms');
 });
 
+test('the page lists demonstrations only', async ({ page }) => {
+  await page.goto('/demos');
+  await expect(page.getByRole('heading', { level: 1, name: 'Demonstrations', exact: true })).toBeVisible();
+  await expect(page.getByRole('listitem')).toHaveCount(6);
+  await expect(page.getByText('Orbital Mechanics')).toHaveCount(0);
+});
+
 test('students neither see nor download the demonstrations', async ({ page, request }) => {
   await page.goto('/');
   await expect(page.locator('a[href^="/demos"]')).toHaveCount(0);

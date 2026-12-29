@@ -56,7 +56,7 @@ Choose **Test** for practice and **Live** on the day. Each has its own event cod
 
 ### Instructor's own labs
 
-- **Labs and demonstrations** (`/demos`) lists the instructor's copy of every student lab, then the demos. Each lab in Mission Control also has **Open my copy**.
+- Each lab in Mission Control has **Open my copy** (`/demos/<lab>`). The Demonstrations page lists demos only, at the user's request.
 - The copy is the students' lab plus **Free play** (everything visible, nothing graded), which opens first. All hints are open. Missions use their own numbers, not a student's.
 - It sends and saves nothing, works while the lab is locked for students, and enlarges itself for the projector.
 

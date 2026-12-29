@@ -15,8 +15,7 @@ export function InstructorLab({ lab }: { lab: LabId }) {
     <div style={{ zoom, '--screen': `calc(100dvh / ${zoom})` } as CSSProperties}>
       <header>
         <div className="mx-auto flex h-[42px] max-w-[1680px] items-center gap-6 px-5">
-          <Link href="/demos">← Labs and demonstrations</Link>
-          <Link href="/admin">Mission Control</Link>
+          <Link href="/admin">← Mission Control</Link>
           <p className="flex-1 text-right text-ink-2">Instructor copy. Nothing here is recorded.</p>
           <Button className="h-8!" onClick={toggleFullScreen}>
             Full screen
